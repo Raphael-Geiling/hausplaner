@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+
+# Java
+*.class
+*.log
+hs_err_pid*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+out/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local configuration and credentials
+.env
+.env.*
+local.properties
+*.jks
+*.p12
+*.pem
