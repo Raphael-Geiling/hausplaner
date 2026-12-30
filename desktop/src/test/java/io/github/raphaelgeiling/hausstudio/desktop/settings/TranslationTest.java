@@ -23,8 +23,9 @@ class TranslationTest {
     }
 
     private static Properties load(String path) throws IOException {
-        try (Reader reader = new InputStreamReader(
-                TranslationTest.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
+        try (Reader reader =
+                new InputStreamReader(
+                        TranslationTest.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
             Properties texts = new Properties();
             texts.load(reader);
             return texts;

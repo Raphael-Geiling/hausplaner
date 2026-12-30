@@ -25,7 +25,8 @@ public final class HausstudioApp extends Application {
 
         stage.setTitle(texts.getString("app.title"));
         for (int size : new int[] {16, 32, 48, 256}) {
-            stage.getIcons().add(new Image(getClass().getResourceAsStream("/icons/app-" + size + ".png")));
+            stage.getIcons()
+                    .add(new Image(getClass().getResourceAsStream("/icons/app-" + size + ".png")));
         }
         stage.setScene(scene);
         stage.show();
