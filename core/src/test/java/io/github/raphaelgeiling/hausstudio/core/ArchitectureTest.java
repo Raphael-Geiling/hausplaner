@@ -14,55 +14,80 @@ class ArchitectureTest {
 
     private static final String CORE = "io.github.raphaelgeiling.hausstudio.core";
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages(CORE);
+    private static final JavaClasses CLASSES =
+            new ClassFileImporter()
+                    .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                    .importPackages(CORE);
 
     @Test
     void packagesOnlyDependOnLowerLayers() {
         layeredArchitecture()
                 .consideringOnlyDependenciesInLayers()
                 .withOptionalLayers(true)
-                .layer("Element").definedBy(CORE + ".element..")
-                .layer("Edit").definedBy(CORE + ".edit..")
-                .layer("Shape").definedBy(CORE + ".shape..")
-                .layer("File").definedBy(CORE + ".file..")
-                .layer("Model").definedBy(CORE + ".model..")
-                .layer("Geometry").definedBy(CORE + ".geometry..")
-                .whereLayer("Element").mayNotBeAccessedByAnyLayer()
-                .whereLayer("Edit").mayOnlyBeAccessedByLayers("Element")
-                .whereLayer("Shape").mayOnlyBeAccessedByLayers("Element")
-                .whereLayer("File").mayOnlyBeAccessedByLayers("Element")
-                .whereLayer("Model").mayOnlyBeAccessedByLayers("Element", "Edit", "Shape", "File")
+                .layer("Element")
+                .definedBy(CORE + ".element..")
+                .layer("Edit")
+                .definedBy(CORE + ".edit..")
+                .layer("Shape")
+                .definedBy(CORE + ".shape..")
+                .layer("File")
+                .definedBy(CORE + ".file..")
+                .layer("Model")
+                .definedBy(CORE + ".model..")
+                .layer("Geometry")
+                .definedBy(CORE + ".geometry..")
+                .whereLayer("Element")
+                .mayNotBeAccessedByAnyLayer()
+                .whereLayer("Edit")
+                .mayOnlyBeAccessedByLayers("Element")
+                .whereLayer("Shape")
+                .mayOnlyBeAccessedByLayers("Element")
+                .whereLayer("File")
+                .mayOnlyBeAccessedByLayers("Element")
+                .whereLayer("Model")
+                .mayOnlyBeAccessedByLayers("Element", "Edit", "Shape", "File")
                 .check(CLASSES);
     }
 
     @Test
     void packagesAreFreeOfCycles() {
-        slices().matching(CORE + ".(**)").should().beFreeOfCycles()
+        slices().matching(CORE + ".(**)")
+                .should()
+                .beFreeOfCycles()
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
 
     @Test
     void coreDoesNotUseJavaFx() {
-        noClasses().should().dependOnClassesThat().resideInAPackage("javafx..")
+        noClasses()
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("javafx..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
 
     @Test
     void onlyGeometryUsesJts() {
-        noClasses().that().resideOutsideOfPackage(CORE + ".geometry..")
-                .should().dependOnClassesThat().resideInAPackage("org.locationtech.jts..")
+        noClasses()
+                .that()
+                .resideOutsideOfPackage(CORE + ".geometry..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("org.locationtech.jts..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
 
     @Test
     void onlyFileUsesJackson() {
-        noClasses().that().resideOutsideOfPackage(CORE + ".file..")
-                .should().dependOnClassesThat().resideInAnyPackage("com.fasterxml.jackson..", "tools.jackson..")
+        noClasses()
+                .that()
+                .resideOutsideOfPackage(CORE + ".file..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.fasterxml.jackson..", "tools.jackson..")
                 .allowEmptyShould(true)
                 .check(CLASSES);
     }
