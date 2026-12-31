@@ -30,9 +30,13 @@
     -fx-underline: false;
 }
 
+.button-icon,
+.menu-entry {
+    -fx-pref-height: 40px;
+}
+
 .button-icon {
     -fx-padding: 0;
-    -fx-pref-height: 40px;
     -fx-pref-width: 40px;
 }
 
@@ -62,19 +66,38 @@
     -fx-border-width: 0 0 0 1px;
 }
 
+.separator:horizontal {
+    -fx-padding: 4px 16px;
+}
+
+.separator:horizontal > .line {
+    -fx-border-insets: 0;
+    -fx-border-width: 1px 0 0 0;
+}
+
 .header,
 .component-bar {
     -fx-background-color: -color-bg-subtle;
+}
+
+.header,
+.menu-title,
+.component-bar {
     -fx-border-color: -color-border-subtle;
 }
 
-.header {
+.header,
+.menu-title {
     -fx-border-width: 0 0 1px 0;
-    -fx-padding: 0 8px;
     -fx-pref-height: 56px;
 }
 
-.header-content {
+.header {
+    -fx-padding: 0 8px;
+}
+
+.header-content,
+.menu-title {
     -fx-alignment: center-left;
     -fx-spacing: 4px;
 }
@@ -125,13 +148,55 @@
 .menu-panel {
     -fx-background-color: -color-bg-default;
     -fx-max-width: 384px;
+    -fx-padding: 0 16px 16px 16px;
+}
+
+.menu-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12px;
+}
+
+.menu-title,
+.group-line:horizontal > .line {
+    -fx-border-insets: 0 -16px;
+}
+
+.group-line:horizontal {
+    -fx-padding: 8px 0 0 0;
+}
+
+.menu-group {
+    -fx-font-weight: bold;
+    -fx-padding: 12px 16px 4px 16px;
+}
+
+.menu-row {
+    -fx-alignment: center-right;
+}
+
+.menu-entry {
+    -fx-alignment: center-left;
+    -fx-max-width: infinity;
+    -fx-padding: 0 16px;
+}
+
+.shortcut {
+    -fx-font-size: 14px;
+    -fx-padding: 0 16px;
+    -fx-text-fill: -color-fg-muted;
 }
 
 .root:fractional-scale .separator:vertical > .line {
     -fx-border-width: 0 0 0 0.6px;
 }
 
-.root:fractional-scale .header {
+.root:fractional-scale .separator:horizontal > .line {
+    -fx-border-width: 0.6px 0 0 0;
+}
+
+.root:fractional-scale .header,
+.root:fractional-scale .menu-title {
     -fx-border-width: 0 0 0.6px 0;
 }
 
@@ -143,8 +208,12 @@
     -fx-font-size: 14px;
 }
 
-.root:compact .button-icon {
+.root:compact .button-icon,
+.root:compact .menu-entry {
     -fx-pref-height: 32px;
+}
+
+.root:compact .button-icon {
     -fx-pref-width: 32px;
 }
 
@@ -157,7 +226,8 @@
     -fx-padding: 0 4px;
 }
 
-.root:compact .header {
+.root:compact .header,
+.root:compact .menu-title {
     -fx-pref-height: 48px;
 }
 
@@ -177,4 +247,18 @@
 
 .root:compact .menu-panel {
     -fx-max-width: 304px;
+    -fx-padding: 0 8px 8px 8px;
+}
+
+.root:compact .menu-title {
+    -fx-font-size: 20px;
+}
+
+.root:compact .menu-title,
+.root:compact .group-line:horizontal > .line {
+    -fx-border-insets: 0 -8px;
+}
+
+.root:compact .shortcut {
+    -fx-font-size: 12px;
 }
