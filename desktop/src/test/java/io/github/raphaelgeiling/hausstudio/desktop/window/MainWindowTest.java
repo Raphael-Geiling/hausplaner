@@ -81,6 +81,25 @@ class MainWindowTest {
     }
 
     @Test
+    void closingTheMenuWorksWhenTheDividerIsGone() throws Exception {
+        AtomicReference<Parent> window = new AtomicReference<>();
+        JavaFxThread.run(() -> {
+            Parent root = showMainWindow();
+            window.set(root);
+            root.lookup(".split-pane-divider").requestFocus();
+            ((Button) root.lookup(".main-menu")).fire();
+            TestKeys.pressWithControl(root.getScene().getFocusOwner(), KeyCode.DIGIT2);
+        });
+        JavaFxThread.waitUntil(() -> window.get().lookup(".split-pane-divider") == null);
+
+        JavaFxThread.run(() -> {
+            Scene scene = window.get().getScene();
+            TestKeys.press(scene.getFocusOwner(), KeyCode.ESCAPE);
+            assertEquals(window.get().lookup(".split-pane").getParent(), scene.getFocusOwner());
+        });
+    }
+
+    @Test
     void arrowKeyWorksAgainAfterItsReleaseWasMissed() throws Exception {
         AtomicReference<Parent> window = new AtomicReference<>();
         JavaFxThread.run(() -> window.set(showMainWindow()));

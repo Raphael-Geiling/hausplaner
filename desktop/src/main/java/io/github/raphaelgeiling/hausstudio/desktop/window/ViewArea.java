@@ -69,11 +69,23 @@ public final class ViewArea {
         divider.movingProperty().addListener(observable -> connectMovements());
     }
 
-    /** Starts without a selected button. */
+    /** Starts without a selected button and connects the keyboard shortcuts of the views. */
     private void prepareScene(Scene scene) {
         if (scene != null) {
             root.requestFocus();
+            connect(scene, Shortcut.PLAN_VIEW, planOnly);
+            connect(scene, Shortcut.MODEL_VIEW, modelOnly);
+            connect(scene, Shortcut.SPLIT_VIEW, bothViews);
         }
+    }
+
+    private void connect(Scene scene, Shortcut shortcut, Toggle view) {
+        shortcut.connect(
+                scene,
+                () -> {
+                    divider.release();
+                    view.setSelected(true);
+                });
     }
 
     /** Moves and fades the divider until one view is left, or brings it back to the middle. */

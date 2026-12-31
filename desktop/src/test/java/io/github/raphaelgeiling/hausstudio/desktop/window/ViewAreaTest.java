@@ -180,6 +180,59 @@ class ViewAreaTest {
         assertTrue(segments.get(0).isSelected());
     }
 
+    @ParameterizedTest
+    @EnumSource(Orientation.class)
+    void shortcutsChangeTheView(Orientation orientation) throws Exception {
+        JavaFxThread.run(() -> {
+            showArea(orientation);
+
+            pressWithControl(KeyCode.DIGIT2);
+            assertEquals(List.of(plan), splitPane.getItems());
+            pressWithControl(KeyCode.DIGIT3);
+            assertEquals(List.of(model), splitPane.getItems());
+            pressWithControl(KeyCode.G);
+            assertEquals(List.of(plan, model), splitPane.getItems());
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(Orientation.class)
+    void shortcutAndSwitchWorkWhileAnArrowKeyIsHeld(Orientation orientation) throws Exception {
+        KeyCode back = orientation == Orientation.HORIZONTAL ? KeyCode.LEFT : KeyCode.UP;
+        JavaFxThread.run(() -> {
+            showArea(orientation);
+            TestKeys.press(divider(), back);
+            TestKeys.pressWithControl(divider(), KeyCode.DIGIT2);
+        });
+        JavaFxThread.waitUntil(() -> splitPane.getItems().equals(List.of(plan)));
+
+        JavaFxThread.run(() -> {
+            TestKeys.release(area, back);
+            select(2);
+            TestKeys.press(divider(), back);
+            fire(segments.get(0), MouseEvent.MOUSE_PRESSED, 0);
+            segments.get(0).setSelected(true);
+        });
+        JavaFxThread.waitUntil(() -> splitPane.getItems().equals(List.of(plan)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Orientation.class)
+    void shortcutEndsTheDragging(Orientation orientation) throws Exception {
+        JavaFxThread.run(() -> {
+            showArea(orientation);
+            Node grip = grip();
+            fire(grip, MouseEvent.MOUSE_PRESSED, 0.5);
+            moveTo(grip, 0.4);
+
+            TestKeys.pressWithControl(area, KeyCode.DIGIT2);
+            moveTo(grip, 0.3);
+            fire(grip, MouseEvent.MOUSE_RELEASED, 0.3);
+
+            assertEquals(List.of(plan), splitPane.getItems());
+        });
+    }
+
     private void showArea(Orientation orientation) throws Exception {
         FXMLLoader loader =
                 new FXMLLoader(
@@ -234,6 +287,11 @@ class ViewAreaTest {
 
     private Node divider() {
         return grip().getParent();
+    }
+
+    private void pressWithControl(KeyCode key) {
+        TestKeys.pressWithControl(area, key);
+        skipMovement();
     }
 
     private void layout() {
