@@ -192,6 +192,27 @@
     -fx-background-color: -color-bg-inset;
 }
 
+.split-pane-divider {
+    -fx-background-color: -color-border-default;
+    -fx-opacity: 1;
+    -fx-padding: 0 2px;
+}
+
+.split-pane-divider > .horizontal-grabber,
+.split-pane-divider > .vertical-grabber {
+    -fx-background-color: -color-border-default, -color-bg-default;
+    -fx-background-insets: 0, 1px;
+    -fx-background-radius: 6px, 5px;
+}
+
+.split-pane-divider > .horizontal-grabber {
+    -fx-padding: 27px 7px;
+}
+
+.split-pane-divider > .vertical-grabber {
+    -fx-padding: 7px 27px;
+}
+
 .view-bar {
     -fx-padding: 16px;
     -fx-spacing: 16px;
@@ -401,4 +422,8 @@
 
 .root:compact .equal-width {
     -fx-pref-width: 108px;
+}
+
+.root:narrow .split-pane {
+    -fx-orientation: vertical;
 }

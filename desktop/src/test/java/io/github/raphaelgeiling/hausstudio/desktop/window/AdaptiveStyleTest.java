@@ -15,6 +15,12 @@ class AdaptiveStyleTest {
     }
 
     @Test
+    void windowIsNarrowBelowTheLimit() {
+        assertFalse(AdaptiveStyle.isNarrow(760));
+        assertTrue(AdaptiveStyle.isNarrow(759));
+    }
+
+    @Test
     void onlyScalesBetweenWholeNumbersAreFractional() {
         assertFalse(AdaptiveStyle.isFractional(1));
         assertFalse(AdaptiveStyle.isFractional(2));

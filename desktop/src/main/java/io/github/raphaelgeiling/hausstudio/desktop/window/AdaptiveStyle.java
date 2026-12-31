@@ -4,13 +4,15 @@ import javafx.css.PseudoClass;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/** Tells the stylesheet when the window is small or the screen uses a scaling such as 150 %. */
+/** Tells the stylesheet when the window is small or narrow, or the screen is scaled to 150 %. */
 public final class AdaptiveStyle {
 
     private static final double COMPACT_BELOW_WIDTH = 1100;
     private static final double COMPACT_BELOW_HEIGHT = 840;
+    private static final double NARROW_BELOW_WIDTH = 760;
 
     private static final PseudoClass COMPACT = PseudoClass.getPseudoClass("compact");
+    private static final PseudoClass NARROW = PseudoClass.getPseudoClass("narrow");
     private static final PseudoClass FRACTIONAL_SCALE =
             PseudoClass.getPseudoClass("fractional-scale");
 
@@ -29,12 +31,17 @@ public final class AdaptiveStyle {
         Scene scene = stage.getScene();
         scene.getRoot()
                 .pseudoClassStateChanged(COMPACT, isCompact(scene.getWidth(), scene.getHeight()));
+        scene.getRoot().pseudoClassStateChanged(NARROW, isNarrow(scene.getWidth()));
         scene.getRoot()
                 .pseudoClassStateChanged(FRACTIONAL_SCALE, isFractional(stage.getOutputScaleX()));
     }
 
     static boolean isCompact(double width, double height) {
         return width < COMPACT_BELOW_WIDTH || height < COMPACT_BELOW_HEIGHT;
+    }
+
+    static boolean isNarrow(double width) {
+        return width < NARROW_BELOW_WIDTH;
     }
 
     static boolean isFractional(double scale) {
