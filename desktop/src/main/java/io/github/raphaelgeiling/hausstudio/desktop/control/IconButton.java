@@ -1,4 +1,4 @@
-package io.github.raphaelgeiling.hausstudio.desktop.window;
+package io.github.raphaelgeiling.hausstudio.desktop.control;
 
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;

@@ -2,7 +2,7 @@
 
 <!-- Main window: header on top, component bar on the left, drawing area in the centre, menu above. -->
 
-<?import io.github.raphaelgeiling.hausstudio.desktop.window.IconButton?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.control.IconButton?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>

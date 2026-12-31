@@ -2,7 +2,7 @@
 
 <!-- Component bar: all components of the house in three groups. -->
 
-<?import io.github.raphaelgeiling.hausstudio.desktop.window.IconButton?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.control.IconButton?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.VBox?>
 
