@@ -3,6 +3,7 @@
 <!-- Main window: header on top, component bar on the left, drawing area in the centre, menu above. -->
 
 <?import atlantafx.base.controls.ToggleLabel?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.control.DropDownButton?>
 <?import io.github.raphaelgeiling.hausstudio.desktop.control.IconButton?>
 <?import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch?>
 <?import javafx.scene.Group?>
@@ -59,6 +60,9 @@
                             <ToggleLabel text="%view.split" selected="true" />
                         </segments>
                     </SlidingSwitch>
+                    <DropDownButton styleClass="equal-width" text="%view.inside" disable="true" />
+                    <DropDownButton styleClass="equal-width" text="%view.section" disable="true" />
+                    <DropDownButton text="%view.display" disable="true" />
                 </HBox>
             </StackPane>
         </center>

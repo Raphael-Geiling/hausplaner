@@ -21,6 +21,7 @@
 }
 
 .button:focus-visible,
+.menu-button:focus-visible,
 .toggle-label:focus-visible {
     -fx-border-color: -color-accent-emphasis;
     -fx-border-insets: -3px;
@@ -34,7 +35,30 @@
     -fx-underline: false;
 }
 
+.menu-button {
+    -color-button-bg: -color-bg-default;
+    -color-button-bg-hover: -color-control-hover;
+    -fx-alignment: center;
+    -fx-background-radius: 8px, 7px;
+    -fx-content-display: right;
+    -fx-graphic-text-gap: 7px;
+}
+
+.menu-button > .label {
+    -fx-padding: 0 13px;
+}
+
+.small-arrow {
+    -fx-background-color: -color-fg-default;
+    -fx-max-height: 0.33em;
+    -fx-max-width: 0.4em;
+    -fx-min-height: 0.33em;
+    -fx-min-width: 0.4em;
+    -fx-shape: "M0 0 H6 L3 6 Z";
+}
+
 .button-icon,
+.menu-button,
 .menu-entry {
     -fx-pref-height: 40px;
 }
@@ -208,6 +232,10 @@
     -fx-font-weight: bold;
 }
 
+.equal-width {
+    -fx-pref-width: 124px;
+}
+
 .shade {
     -fx-background-color: -color-shade;
 }
@@ -276,6 +304,7 @@
 }
 
 .root:compact .button-icon,
+.root:compact .menu-button,
 .root:compact .menu-entry {
     -fx-pref-height: 32px;
 }
@@ -364,4 +393,12 @@
 .root:compact .segmented-control > .root-container > .labels > .toggle-label {
     -fx-padding: 0 11px;
     -fx-pref-height: 28px;
+}
+
+.root:compact .menu-button > .label {
+    -fx-padding: 0 11px;
+}
+
+.root:compact .equal-width {
+    -fx-pref-width: 108px;
 }
