@@ -46,7 +46,7 @@
             <fx:include source="component-bar.fxml" />
         </left>
         <center>
-            <fx:include source="view-area.fxml" />
+            <fx:include fx:id="viewArea" source="view-area.fxml" />
         </center>
     </BorderPane>
     <fx:include fx:id="sideMenu" source="side-menu.fxml" />

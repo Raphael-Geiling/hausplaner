@@ -1,8 +1,15 @@
 package io.github.raphaelgeiling.hausstudio.desktop.window;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
 /** Starts JavaFX once for all tests and runs their steps on its thread. */
 final class JavaFxThread {
@@ -25,6 +32,31 @@ final class JavaFxThread {
             }
         });
         done.get(10, TimeUnit.SECONDS);
+    }
+
+    /** Lets the movement run and checks again and again, for five seconds at most. */
+    static void waitUntil(BooleanSupplier condition) throws Exception {
+        AtomicBoolean reached = new AtomicBoolean();
+        for (int i = 0; i < 250 && !reached.get(); i++) {
+            Thread.sleep(20);
+            run(() -> reached.set(condition.getAsBoolean()));
+        }
+        assertTrue(reached.get());
+    }
+
+    /** Shows the scene outside of the screen and waits until its window has the focus. */
+    static Stage show(Scene scene) throws Exception {
+        AtomicReference<Stage> window = new AtomicReference<>();
+        run(() -> {
+            Stage stage = new Stage();
+            stage.setScene(scene);
+            stage.setX(-5000);
+            stage.show();
+            stage.requestFocus();
+            window.set(stage);
+        });
+        waitUntil(() -> window.get().isFocused());
+        return window.get();
     }
 
     interface Step {

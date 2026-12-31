@@ -30,6 +30,8 @@ public final class SideMenu {
     private final PauseTransition closeLater = new PauseTransition(CLOSE_DELAY);
     private final Timeline slide = new Timeline();
     private Button menuButton;
+    private Node viewArea;
+    private Node focusedBefore;
     private boolean open;
 
     @FXML private Node root;
@@ -51,9 +53,10 @@ public final class SideMenu {
                 });
     }
 
-    /** Remembers the menu button, opens the menu on a click or when the pointer stays on it. */
-    void openWith(Button button) {
+    /** Opens the menu when the button is clicked or the pointer stays on it. */
+    void openWith(Button button, Node views) {
         menuButton = button;
+        viewArea = views;
         button.setOnAction(event -> open());
         button.setOnMouseMoved(event -> openLater.play());
         button.setOnMouseExited(event -> openLater.stop());
@@ -61,6 +64,9 @@ public final class SideMenu {
 
     /** Slides the menu in and darkens everything behind it. */
     private void open() {
+        if (!open) {
+            focusedBefore = root.getScene().getFocusOwner();
+        }
         open = true;
         if (!root.isVisible()) {
             root.setVisible(true);
@@ -83,7 +89,15 @@ public final class SideMenu {
         slide(-panel.getWidth(), 0);
         slide.setOnFinished(event -> root.setVisible(false));
         menuButton.pseudoClassStateChanged(OPEN, false);
-        menuButton.requestFocus();
+        returnFocus();
+    }
+
+    /** Returns the focus to where it was, or to the views if that place is gone. */
+    private void returnFocus() {
+        viewArea.requestFocus();
+        if (focusedBefore != null) {
+            focusedBefore.requestFocus();
+        }
     }
 
     /** Closes the menu when Esc is pressed. */

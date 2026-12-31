@@ -5,18 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ResourceBundle;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import javafx.css.PseudoClass;
-import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -28,28 +24,23 @@ class SideMenuTest {
 
     private final Button menuButton = new Button("menu");
     private final Button otherButton = new Button("other");
+    private Scene scene;
     private Stage stage;
     private Parent menu;
 
-    /** Shows the menu above two buttons and waits until the window has the focus. */
+    /** Shows the menu above two buttons. */
     @BeforeEach
     void showWindow() throws Exception {
-        CompletableFuture<Void> focused = new CompletableFuture<>();
         JavaFxThread.run(() -> {
             FXMLLoader loader =
                     new FXMLLoader(
                             getClass().getResource("/fxml/side-menu.fxml"),
                             ResourceBundle.getBundle("i18n.messages"));
             menu = loader.load();
-            loader.<SideMenu>getController().openWith(menuButton);
-
-            stage = new Stage();
-            stage.setScene(new Scene(new StackPane(new HBox(menuButton, otherButton), menu)));
-            stage.focusedProperty().subscribe(value -> completeIf(value, focused));
-            stage.show();
-            stage.requestFocus();
+            loader.<SideMenu>getController().openWith(menuButton, new Region());
+            scene = new Scene(new StackPane(new HBox(menuButton, otherButton), menu));
         });
-        focused.get(10, TimeUnit.SECONDS);
+        stage = JavaFxThread.show(scene);
     }
 
     @AfterEach
@@ -76,6 +67,16 @@ class SideMenuTest {
     }
 
     @Test
+    void closingReturnsTheFocus() throws Exception {
+        JavaFxThread.run(() -> {
+            otherButton.requestFocus();
+            menuButton.fire();
+            pressEscape();
+            assertSame(otherButton, scene.getFocusOwner());
+        });
+    }
+
+    @Test
     void menuClosesWhenTheFocusLeavesIt() throws Exception {
         JavaFxThread.run(() -> {
             menuButton.fire();
@@ -90,8 +91,8 @@ class SideMenuTest {
             menuButton.fire();
             pressEscape();
             otherButton.requestFocus();
-            pressEscapeOn(menu);
-            assertSame(otherButton, stage.getScene().getFocusOwner());
+            TestKeys.press(menu, KeyCode.ESCAPE);
+            assertSame(otherButton, scene.getFocusOwner());
         });
     }
 
@@ -100,19 +101,6 @@ class SideMenuTest {
     }
 
     private void pressEscape() {
-        pressEscapeOn(stage.getScene().getFocusOwner());
-    }
-
-    private static void pressEscapeOn(Node node) {
-        Event.fireEvent(
-                node,
-                new KeyEvent(
-                        KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false));
-    }
-
-    private static void completeIf(boolean value, CompletableFuture<Void> future) {
-        if (value) {
-            future.complete(null);
-        }
+        TestKeys.press(scene.getFocusOwner(), KeyCode.ESCAPE);
     }
 }
