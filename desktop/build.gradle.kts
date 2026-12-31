@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     implementation(project(":core"))
+    implementation(libs.atlantafx)
 }
 
 javafx {
@@ -15,5 +16,6 @@ javafx {
 
 application {
     mainClass = "io.github.raphaelgeiling.hausstudio.desktop.app.Launcher"
-    applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")
+    applicationDefaultJvmArgs =
+        listOf("--enable-native-access=javafx.graphics", "-Djavafx.enablePreview=true")
 }
