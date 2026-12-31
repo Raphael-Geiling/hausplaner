@@ -12,7 +12,7 @@
 
 <StackPane fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
         fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.SideMenu"
-        visible="false">
+        visible="false" onKeyPressed="#closeOnEscape">
     <Region fx:id="shade" styleClass="shade" onMouseClicked="#close" />
     <VBox fx:id="panel" styleClass="menu-panel" StackPane.alignment="CENTER_LEFT">
         <HBox styleClass="menu-title">
@@ -47,9 +47,9 @@
             <Label styleClass="shortcut" text="%key.help" />
         </StackPane>
         <Button styleClass="flat, menu-entry" text="%action.settings" disable="true" />
-        <StackPane styleClass="menu-row" disable="true">
-            <Button styleClass="flat, menu-entry" text="%action.exit" />
-            <Label styleClass="shortcut" text="%key.exit" />
+        <StackPane styleClass="menu-row">
+            <Button styleClass="flat, menu-entry" text="%action.exit" onAction="#exit" />
+            <Label styleClass="shortcut" text="%key.exit" mouseTransparent="true" />
         </StackPane>
     </VBox>
 </StackPane>

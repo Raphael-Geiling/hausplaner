@@ -6,19 +6,16 @@ import java.io.IOException;
 import java.util.ResourceBundle;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.HeaderBar;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-/** Opens the main window. */
+/** Opens the main window in full screen. It is closed with the menu or Alt + F4. */
 public final class HausstudioApp extends Application {
-
-    private static final double RESTORED_SCREEN_SHARE = 0.9;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -27,12 +24,7 @@ public final class HausstudioApp extends Application {
         ResourceBundle texts = ResourceBundle.getBundle("i18n.messages");
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/main-window.fxml"), texts);
 
-        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
-        Scene scene =
-                new Scene(
-                        root,
-                        screen.getWidth() * RESTORED_SCREEN_SHARE,
-                        screen.getHeight() * RESTORED_SCREEN_SHARE);
+        Scene scene = new Scene(root);
         scene.getStylesheets().add(getClass().getResource("/css/app.css").toExternalForm());
 
         stage.setTitle(texts.getString("app.title"));
@@ -44,7 +36,8 @@ public final class HausstudioApp extends Application {
         HeaderBar.setPrefButtonHeight(stage, 0);
         stage.setScene(scene);
         AdaptiveStyle.install(stage);
-        stage.setMaximized(true);
+        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+        stage.setFullScreen(true);
         stage.show();
     }
 }
