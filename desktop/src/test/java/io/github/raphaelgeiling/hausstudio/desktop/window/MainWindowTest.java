@@ -1,9 +1,7 @@
 package io.github.raphaelgeiling.hausstudio.desktop.window;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import atlantafx.base.controls.ToggleLabel;
 import io.github.raphaelgeiling.hausstudio.desktop.control.Motion;
@@ -37,15 +35,14 @@ class MainWindowTest {
     }
 
     @Test
-    void textStaysMarkedUntilTheMarkerHasMoved() throws Exception {
+    void textChangesWithTheMarkerOrAtOnceWithoutAnimations() throws Exception {
         JavaFxThread.run(() -> {
-            assumeFalse(Motion.isReduced());
             List<ToggleLabel> segments = segments(showMainWindow());
 
             segments.getFirst().setSelected(true);
 
-            assertFalse(isMarked(segments.getFirst()));
-            assertTrue(isMarked(segments.getLast()));
+            assertEquals(Motion.isReduced(), isMarked(segments.getFirst()));
+            assertEquals(!Motion.isReduced(), isMarked(segments.getLast()));
         });
     }
 
