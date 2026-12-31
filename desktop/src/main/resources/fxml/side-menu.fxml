@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Main menu: darkened background and the panel that slides in from the left. -->
+
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.SideMenu"
+        visible="false">
+    <Region fx:id="shade" styleClass="shade" onMouseClicked="#close" />
+    <VBox fx:id="panel" styleClass="menu-panel" StackPane.alignment="CENTER_LEFT" />
+</StackPane>

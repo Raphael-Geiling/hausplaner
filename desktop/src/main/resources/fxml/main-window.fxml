@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Main window: header on top, component bar on the left, drawing area in the centre. -->
+<!-- Main window: header on top, component bar on the left, drawing area in the centre, menu above. -->
 
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
@@ -11,47 +11,52 @@
 <?import javafx.scene.layout.HeaderBar?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
-    <top>
-        <HeaderBar styleClass="header">
-            <leading>
-                <HBox styleClass="header-content" HeaderBar.dragType="DRAGGABLE">
-                    <Button styleClass="button-icon, flat, main-menu" accessibleText="%action.menu">
-                        <graphic>
-                            <Group>
-                                <SVGPath styleClass="icon, upper-line" content="M4 7 H20" />
-                                <SVGPath styleClass="icon" content="M4 12 H20" />
-                                <SVGPath styleClass="icon, lower-line" content="M4 17 H20" />
-                            </Group>
-                        </graphic>
-                    </Button>
-                    <Region styleClass="logo" />
-                    <Label styleClass="project-name" text="%project.unnamed" />
-                    <Separator orientation="VERTICAL" />
-                    <Button styleClass="button-icon, flat" accessibleText="%action.save">
-                        <graphic><SVGPath styleClass="icon, icon-muted" content="M3.3 3.3 H16.9 L20.7 7.1 V20.7 H3.3 Z M7.1 3.3 V8.7 H15.3 V3.3 M6.5 20.7 V13.1 H17.5 V20.7" /></graphic>
-                    </Button>
-                    <Button styleClass="button-icon, flat" accessibleText="%action.undo">
-                        <graphic><SVGPath styleClass="icon, icon-inactive" content="M8.5 4.5 L4 9 L8.5 13.5 M4 9 H14.5 A5.5 5.5 0 0 1 14.5 20 H9" /></graphic>
-                    </Button>
-                    <Button styleClass="button-icon, flat" accessibleText="%action.redo">
-                        <graphic><SVGPath styleClass="icon, icon-inactive" content="M15.5 4.5 L20 9 L15.5 13.5 M20 9 H9.5 A5.5 5.5 0 0 0 9.5 20 H15" /></graphic>
-                    </Button>
-                    <Separator orientation="VERTICAL" />
-                    <Button styleClass="button-icon, flat" accessibleText="%action.help">
-                        <graphic><SVGPath styleClass="icon" content="M3 12 A9 9 0 1 0 21 12 A9 9 0 1 0 3 12 M9.3 9.6 A2.7 2.7 0 1 1 12 12.6 V14 M12 16.7 V17" /></graphic>
-                    </Button>
-                </HBox>
-            </leading>
-        </HeaderBar>
-    </top>
-    <left>
-        <VBox styleClass="component-bar" />
-    </left>
-    <center>
-        <Pane styleClass="drawing-area" />
-    </center>
-</BorderPane>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.MainWindow">
+    <BorderPane>
+        <top>
+            <HeaderBar styleClass="header">
+                <leading>
+                    <HBox styleClass="header-content" HeaderBar.dragType="DRAGGABLE">
+                        <Button fx:id="menuButton" styleClass="button-icon, flat, main-menu" accessibleText="%action.menu">
+                            <graphic>
+                                <Group>
+                                    <SVGPath styleClass="icon, upper-line" content="M4 7 H20" />
+                                    <SVGPath styleClass="icon" content="M4 12 H20" />
+                                    <SVGPath styleClass="icon, lower-line" content="M4 17 H20" />
+                                </Group>
+                            </graphic>
+                        </Button>
+                        <Region styleClass="logo" />
+                        <Label styleClass="project-name" text="%project.unnamed" />
+                        <Separator orientation="VERTICAL" />
+                        <Button styleClass="button-icon, flat" accessibleText="%action.save">
+                            <graphic><SVGPath styleClass="icon, icon-muted" content="M3.3 3.3 H16.9 L20.7 7.1 V20.7 H3.3 Z M7.1 3.3 V8.7 H15.3 V3.3 M6.5 20.7 V13.1 H17.5 V20.7" /></graphic>
+                        </Button>
+                        <Button styleClass="button-icon, flat" accessibleText="%action.undo">
+                            <graphic><SVGPath styleClass="icon, icon-inactive" content="M8.5 4.5 L4 9 L8.5 13.5 M4 9 H14.5 A5.5 5.5 0 0 1 14.5 20 H9" /></graphic>
+                        </Button>
+                        <Button styleClass="button-icon, flat" accessibleText="%action.redo">
+                            <graphic><SVGPath styleClass="icon, icon-inactive" content="M15.5 4.5 L20 9 L15.5 13.5 M20 9 H9.5 A5.5 5.5 0 0 0 9.5 20 H15" /></graphic>
+                        </Button>
+                        <Separator orientation="VERTICAL" />
+                        <Button styleClass="button-icon, flat" accessibleText="%action.help">
+                            <graphic><SVGPath styleClass="icon" content="M3 12 A9 9 0 1 0 21 12 A9 9 0 1 0 3 12 M9.3 9.6 A2.7 2.7 0 1 1 12 12.6 V14 M12 16.7 V17" /></graphic>
+                        </Button>
+                    </HBox>
+                </leading>
+            </HeaderBar>
+        </top>
+        <left>
+            <VBox styleClass="component-bar" />
+        </left>
+        <center>
+            <Pane styleClass="drawing-area" />
+        </center>
+    </BorderPane>
+    <fx:include fx:id="sideMenu" source="side-menu.fxml" />
+</StackPane>

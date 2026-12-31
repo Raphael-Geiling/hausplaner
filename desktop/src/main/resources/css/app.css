@@ -7,6 +7,7 @@
     -color-accent-emphasis: #8a1c20;
     -color-border-muted: #b4b4b4;
     -color-border-subtle: #c2c2c2;
+    -color-shade: #00000066;
 
     -fx-font-family: "Segoe UI";
     -fx-font-size: 16px;
@@ -83,12 +84,14 @@
 }
 
 .main-menu:hover .upper-line,
-.main-menu:focus-visible .upper-line {
+.main-menu:focus-visible .upper-line,
+.main-menu:open .upper-line {
     -fx-translate-y: -2.5px;
 }
 
 .main-menu:hover .lower-line,
-.main-menu:focus-visible .lower-line {
+.main-menu:focus-visible .lower-line,
+.main-menu:open .lower-line {
     -fx-translate-y: 2.5px;
 }
 
@@ -113,6 +116,15 @@
 
 .drawing-area {
     -fx-background-color: -color-bg-inset;
+}
+
+.shade {
+    -fx-background-color: -color-shade;
+}
+
+.menu-panel {
+    -fx-background-color: -color-bg-default;
+    -fx-max-width: 384px;
 }
 
 .root:fractional-scale .separator:vertical > .line {
@@ -161,4 +173,8 @@
 
 .root:compact .component-bar {
     -fx-pref-width: 80px;
+}
+
+.root:compact .menu-panel {
+    -fx-max-width: 304px;
 }
