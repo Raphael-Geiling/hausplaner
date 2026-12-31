@@ -6,7 +6,10 @@
     -color-neutral-muted: #d9d9d9;
     -color-accent-emphasis: #8a1c20;
     -color-border-muted: #b4b4b4;
+    -color-border-default: #767676;
     -color-border-subtle: #c2c2c2;
+    -color-control-group: #e2e2e2;
+    -color-control-hover: #f7f7f7;
     -color-shade: #00000066;
 
     -fx-font-family: "Segoe UI";
@@ -17,7 +20,8 @@
     -fx-background-radius: 8px;
 }
 
-.button:focus-visible {
+.button:focus-visible,
+.toggle-label:focus-visible {
     -fx-border-color: -color-accent-emphasis;
     -fx-border-insets: -3px;
     -fx-border-radius: 11px;
@@ -164,6 +168,46 @@
     -fx-background-color: -color-bg-inset;
 }
 
+.view-bar {
+    -fx-padding: 16px;
+    -fx-spacing: 16px;
+}
+
+.segmented-control {
+    -color-segment-bg: -color-control-group;
+    -color-segment-border: -color-border-default;
+    -color-segment-border-selected: -color-fg-default;
+    -color-segment-fg: -color-fg-default;
+}
+
+.segmented-control > .root-container > .background {
+    -fx-background-radius: 8px;
+}
+
+.segmented-control > .root-container > .labels {
+    -fx-padding: 4px;
+    -fx-spacing: 0;
+}
+
+.segmented-control > .root-container > .labels > .toggle-label {
+    -fx-alignment: center;
+    -fx-padding: 0 13px;
+    -fx-pref-height: 32px;
+}
+
+.segmented-control > .root-container > .labels > .toggle-label:hover {
+    -fx-background-color: -color-control-hover;
+    -fx-background-radius: 4px;
+}
+
+.segmented-control > .root-container > .labels > .toggle-label:selected {
+    -fx-background-color: transparent;
+}
+
+.segmented-control > .root-container > .labels > .toggle-label:marked {
+    -fx-font-weight: bold;
+}
+
 .shade {
     -fx-background-color: -color-shade;
 }
@@ -297,4 +341,27 @@
 
 .root:compact .shortcut {
     -fx-font-size: 12px;
+}
+
+.root:compact .view-bar {
+    -fx-padding: 12px;
+    -fx-spacing: 12px;
+}
+
+.root:compact .segmented-control > .root-container > .labels {
+    -fx-padding: 2px;
+}
+
+.root:compact .segmented-control > .root-container > .background > .indicator {
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+}
+
+.root:compact .segmented-control > .root-container > .labels > .toggle-label:hover {
+    -fx-background-radius: 6px;
+}
+
+.root:compact .segmented-control > .root-container > .labels > .toggle-label {
+    -fx-padding: 0 11px;
+    -fx-pref-height: 28px;
 }

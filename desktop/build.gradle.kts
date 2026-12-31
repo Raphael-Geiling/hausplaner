@@ -19,3 +19,7 @@ application {
     applicationDefaultJvmArgs =
         listOf("--enable-native-access=javafx.graphics", "-Djavafx.enablePreview=true")
 }
+
+tasks.test {
+    jvmArgs(application.applicationDefaultJvmArgs)
+}

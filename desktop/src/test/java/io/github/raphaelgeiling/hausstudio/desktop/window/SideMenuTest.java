@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
@@ -21,7 +20,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,16 +31,11 @@ class SideMenuTest {
     private Stage stage;
     private Parent menu;
 
-    @BeforeAll
-    static void startJavaFx() {
-        Platform.startup(() -> Platform.setImplicitExit(false));
-    }
-
     /** Shows the menu above two buttons and waits until the window has the focus. */
     @BeforeEach
     void showWindow() throws Exception {
         CompletableFuture<Void> focused = new CompletableFuture<>();
-        onFxThread(() -> {
+        JavaFxThread.run(() -> {
             FXMLLoader loader =
                     new FXMLLoader(
                             getClass().getResource("/fxml/side-menu.fxml"),
@@ -61,12 +54,12 @@ class SideMenuTest {
 
     @AfterEach
     void closeWindow() throws Exception {
-        onFxThread(() -> stage.close());
+        JavaFxThread.run(() -> stage.close());
     }
 
     @Test
     void clickOnTheButtonOpensTheMenu() throws Exception {
-        onFxThread(() -> {
+        JavaFxThread.run(() -> {
             assertFalse(isOpen());
             menuButton.fire();
             assertTrue(isOpen());
@@ -75,7 +68,7 @@ class SideMenuTest {
 
     @Test
     void escapeClosesTheMenu() throws Exception {
-        onFxThread(() -> {
+        JavaFxThread.run(() -> {
             menuButton.fire();
             pressEscape();
             assertFalse(isOpen());
@@ -84,7 +77,7 @@ class SideMenuTest {
 
     @Test
     void menuClosesWhenTheFocusLeavesIt() throws Exception {
-        onFxThread(() -> {
+        JavaFxThread.run(() -> {
             menuButton.fire();
             otherButton.requestFocus();
             assertFalse(isOpen());
@@ -93,7 +86,7 @@ class SideMenuTest {
 
     @Test
     void closingAgainDoesNotMoveTheFocus() throws Exception {
-        onFxThread(() -> {
+        JavaFxThread.run(() -> {
             menuButton.fire();
             pressEscape();
             otherButton.requestFocus();
@@ -121,23 +114,5 @@ class SideMenuTest {
         if (value) {
             future.complete(null);
         }
-    }
-
-    /** Runs the step on the JavaFX thread and passes its failure on to the test. */
-    private static void onFxThread(Step step) throws Exception {
-        CompletableFuture<Void> done = new CompletableFuture<>();
-        Platform.runLater(() -> {
-            try {
-                step.run();
-                done.complete(null);
-            } catch (Throwable failure) {
-                done.completeExceptionally(failure);
-            }
-        });
-        done.get(10, TimeUnit.SECONDS);
-    }
-
-    private interface Step {
-        void run() throws Exception;
     }
 }

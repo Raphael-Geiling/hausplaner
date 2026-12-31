@@ -1,11 +1,11 @@
 package io.github.raphaelgeiling.hausstudio.desktop.window;
 
+import io.github.raphaelgeiling.hausstudio.desktop.control.Motion;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
-import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -22,7 +22,7 @@ public final class SideMenu {
 
     private static final Duration OPEN_DELAY = Duration.millis(150);
     private static final Duration CLOSE_DELAY = Duration.millis(400);
-    private static final Duration SLIDE_TIME = Duration.millis(240);
+    private static final double SLIDE_MILLIS = 240;
     private static final Interpolator SLIDE_CURVE = Interpolator.SPLINE(0.2, 0, 0, 1);
     private static final PseudoClass OPEN = PseudoClass.getPseudoClass("open");
 
@@ -107,11 +107,10 @@ public final class SideMenu {
         openLater.stop();
         closeLater.stop();
         slide.stop();
-        boolean reduced = Platform.getPreferences().isReducedMotion();
         slide.getKeyFrames()
                 .setAll(
                         new KeyFrame(
-                                reduced ? Duration.ONE : SLIDE_TIME,
+                                Motion.millis(SLIDE_MILLIS),
                                 new KeyValue(panel.translateXProperty(), panelX, SLIDE_CURVE),
                                 new KeyValue(shade.opacityProperty(), shadeOpacity)));
         slide.play();

@@ -2,7 +2,9 @@
 
 <!-- Main window: header on top, component bar on the left, drawing area in the centre, menu above. -->
 
+<?import atlantafx.base.controls.ToggleLabel?>
 <?import io.github.raphaelgeiling.hausstudio.desktop.control.IconButton?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -47,7 +49,18 @@
             <fx:include source="component-bar.fxml" />
         </left>
         <center>
-            <Pane styleClass="drawing-area" />
+            <StackPane>
+                <Pane styleClass="drawing-area" />
+                <HBox styleClass="view-bar" pickOnBounds="false">
+                    <SlidingSwitch>
+                        <segments>
+                            <ToggleLabel text="%view.plan" />
+                            <ToggleLabel text="%view.model" />
+                            <ToggleLabel text="%view.split" selected="true" />
+                        </segments>
+                    </SlidingSwitch>
+                </HBox>
+            </StackPane>
         </center>
     </BorderPane>
     <fx:include fx:id="sideMenu" source="side-menu.fxml" />
