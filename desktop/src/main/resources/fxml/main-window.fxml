@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.shape.SVGPath?>
 
-<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" onKeyPressed="#ignoreArrowKey"
         fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.MainWindow">
     <BorderPane>
         <top>

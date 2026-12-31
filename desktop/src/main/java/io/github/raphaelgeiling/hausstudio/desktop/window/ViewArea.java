@@ -2,6 +2,7 @@ package io.github.raphaelgeiling.hausstudio.desktop.window;
 
 import io.github.raphaelgeiling.hausstudio.desktop.control.Motion;
 import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch;
+import java.util.ResourceBundle;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -11,6 +12,7 @@ import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Toggle;
 import javafx.scene.input.KeyCode;
@@ -28,8 +30,9 @@ public final class ViewArea {
 
     private final Timeline slide = new Timeline();
     private final DoubleProperty dividerOpacity = new SimpleDoubleProperty(1);
-    private boolean dragging;
+    private ViewDivider divider;
 
+    @FXML private ResourceBundle resources;
     @FXML private Node root;
     @FXML private SlidingSwitch viewSwitch;
     @FXML private Toggle planOnly;
@@ -39,28 +42,38 @@ public final class ViewArea {
     @FXML private Node plan;
     @FXML private Node model;
 
-    /** Connects the switch and lets a click into the views or Esc skip the movement. */
+    /** Connects switch, divider and keys, a click into the views or Esc ends the movement. */
     @FXML
     private void initialize() {
-        splitPane.skinProperty().subscribe(this::bindDividerOpacity);
+        root.sceneProperty().subscribe(this::prepareScene);
+        splitPane.skinProperty().subscribe(this::prepareDivider);
         viewSwitch
                 .getToggleGroup()
                 .selectedToggleProperty()
                 .addListener(observable -> {
-                    if (!dragging) {
+                    if (!divider.movingProperty().get()) {
                         slideToSelectedView(SLIDE_MILLIS);
                     }
                 });
         slide.setOnFinished(event -> showSelectedView());
-        splitPane.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> skipSlide());
+        splitPane.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> leaveDivider());
         root.addEventFilter(
                 KeyEvent.KEY_PRESSED,
                 event -> {
                     if (event.getCode() == KeyCode.ESCAPE) {
-                        skipSlide();
+                        leaveDivider();
                     }
                 });
-        splitPane.addEventFilter(MouseEvent.ANY, this::moveByGrip);
+        viewSwitch.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> divider.release());
+        divider = new ViewDivider(root, splitPane, this::selectViewAtPosition);
+        divider.movingProperty().addListener(observable -> connectMovements());
+    }
+
+    /** Starts without a selected button. */
+    private void prepareScene(Scene scene) {
+        if (scene != null) {
+            root.requestFocus();
+        }
     }
 
     /** Moves and fades the divider until one view is left, or brings it back to the middle. */
@@ -88,6 +101,9 @@ public final class ViewArea {
 
     /** Leaves only the selected view and no divider, or puts the divider in its final place. */
     private void showSelectedView() {
+        if (!bothViews.isSelected() && ViewDivider.isDivider(root.getScene().getFocusOwner())) {
+            root.requestFocus();
+        }
         if (planOnly.isSelected()) {
             splitPane.getItems().setAll(plan);
         } else if (modelOnly.isSelected()) {
@@ -106,14 +122,16 @@ public final class ViewArea {
             splitPane.getItems().addFirst(plan);
             splitPane.setDividerPositions(0);
         }
-        bindDividerOpacity();
+        prepareDivider();
     }
 
-    /** Connects the visible divider, the split pane creates a new one for every second view. */
-    private void bindDividerOpacity() {
-        Node divider = splitPane.lookup(".split-pane-divider");
-        if (divider != null) {
-            divider.opacityProperty().bind(dividerOpacity);
+    /** Sets up the divider, the split pane creates a new one whenever a second view appears. */
+    private void prepareDivider() {
+        Node line = splitPane.lookup(".split-pane-divider");
+        if (line != null) {
+            line.opacityProperty().bind(dividerOpacity);
+            line.setFocusTraversable(true);
+            line.setAccessibleText(resources.getString("view.divider"));
         }
     }
 
@@ -124,54 +142,37 @@ public final class ViewArea {
         return modelOnly.isSelected() ? 0 : MIDDLE;
     }
 
+    /** Ends every movement and frees the arrow keys, the next Tab leads to the divider again. */
+    private void leaveDivider() {
+        divider.release();
+        skipSlide();
+        root.requestFocus();
+    }
+
     private void skipSlide() {
-        if (isSliding()) {
+        if (slide.getStatus() == Animation.Status.RUNNING) {
             slide.stop();
             showSelectedView();
         }
     }
 
-    private boolean isSliding() {
-        return slide.getStatus() == Animation.Status.RUNNING;
-    }
-
-    /** Lets only the grip move the divider, so the line is never dragged by accident. */
-    private void moveByGrip(MouseEvent event) {
-        if (!(event.getTarget() instanceof Node target)) {
-            return;
-        }
-        if (isDivider(target)) {
-            event.consume();
-        } else if (isDivider(target.getParent())) {
-            if (event.getEventType() == MouseEvent.MOUSE_DRAGGED) {
-                dragging = true;
-                selectViewAtPosition();
-            } else if (event.getEventType() == MouseEvent.MOUSE_RELEASED && dragging) {
-                selectViewAtPosition();
-                dragging = false;
-                if (!bothViews.isSelected()) {
-                    slideToSelectedView(EDGE_SLIDE_MILLIS);
-                }
-            }
+    /** Ends the slide when the user takes the divider, and finishes the way to a single view. */
+    private void connectMovements() {
+        if (divider.movingProperty().get()) {
+            skipSlide();
+        } else if (!bothViews.isSelected()) {
+            slideToSelectedView(EDGE_SLIDE_MILLIS);
         }
     }
 
-    /** Selects a single view as soon as the other one is dragged almost to the edge. */
+    /** Selects a single view as soon as the divider is almost at the edge. */
     private void selectViewAtPosition() {
-        if (position() < EDGE) {
+        if (divider.position() < EDGE) {
             modelOnly.setSelected(true);
-        } else if (position() > 1 - EDGE) {
+        } else if (divider.position() > 1 - EDGE) {
             planOnly.setSelected(true);
         } else {
             bothViews.setSelected(true);
         }
-    }
-
-    private double position() {
-        return splitPane.getDividerPositions()[0];
-    }
-
-    private static boolean isDivider(Node node) {
-        return node != null && node.getStyleClass().contains("split-pane-divider");
     }
 }

@@ -14,7 +14,9 @@ import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.TraversalDirection;
 import javafx.scene.control.SplitPane;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,7 +57,7 @@ class ViewAreaTest {
 
             assertEquals(List.of(plan, model), splitPane.getItems());
             assertEquals(0.5, position(), 0.01);
-            assertEquals(1, grip().getParent().getOpacity());
+            assertEquals(1, divider().getOpacity());
         });
     }
 
@@ -116,10 +118,66 @@ class ViewAreaTest {
             showArea(orientation);
             double before = position();
 
-            drag(grip().getParent(), 0.7);
+            drag(divider(), 0.7);
 
             assertEquals(before, position());
         });
+    }
+
+    @ParameterizedTest
+    @EnumSource(Orientation.class)
+    void releasedArrowKeyStopsTheDivider(Orientation orientation) throws Exception {
+        KeyCode back = orientation == Orientation.HORIZONTAL ? KeyCode.LEFT : KeyCode.UP;
+        JavaFxThread.run(() -> {
+            showArea(orientation);
+            TestKeys.press(divider(), back);
+        });
+        JavaFxThread.waitUntil(() -> position() < 0.48);
+
+        double[] released = new double[1];
+        JavaFxThread.run(() -> {
+            TestKeys.release(divider(), back);
+            released[0] = position();
+        });
+        Thread.sleep(200);
+
+        JavaFxThread.run(() -> {
+            assertEquals(released[0], position(), 0.001);
+            assertEquals(List.of(plan, model), splitPane.getItems());
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(Orientation.class)
+    void tabLeadsToTheDividerAndEscapeOrClickAwayFromIt(Orientation orientation) throws Exception {
+        JavaFxThread.run(() -> {
+            showArea(orientation);
+            assertEquals(area, focusOwner());
+
+            area.requestFocusTraversal(TraversalDirection.NEXT);
+            assertEquals(divider(), focusOwner());
+
+            TestKeys.press(divider(), KeyCode.ESCAPE);
+            assertEquals(area, focusOwner());
+
+            divider().requestFocus();
+            fire(plan, MouseEvent.MOUSE_PRESSED, 0.2);
+            assertEquals(area, focusOwner());
+            assertEquals(0.5, position(), 0.01);
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(Orientation.class)
+    void heldArrowKeyLeavesOneView(Orientation orientation) throws Exception {
+        KeyCode forward = orientation == Orientation.HORIZONTAL ? KeyCode.RIGHT : KeyCode.DOWN;
+        JavaFxThread.run(() -> {
+            showArea(orientation);
+            TestKeys.press(divider(), forward);
+        });
+        JavaFxThread.waitUntil(() -> splitPane.getItems().equals(List.of(plan)));
+
+        assertTrue(segments.get(0).isSelected());
     }
 
     private void showArea(Orientation orientation) throws Exception {
@@ -168,6 +226,14 @@ class ViewAreaTest {
         fire(node, MouseEvent.MOUSE_DRAGGED, position);
         fire(node, MouseEvent.MOUSE_DRAGGED, position);
         layout();
+    }
+
+    private Node focusOwner() {
+        return area.getScene().getFocusOwner();
+    }
+
+    private Node divider() {
+        return grip().getParent();
     }
 
     private void layout() {

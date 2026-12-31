@@ -20,9 +20,14 @@
     -fx-background-radius: 8px;
 }
 
-.button:focus-visible,
-.menu-button:focus-visible,
-.toggle-label:focus-visible {
+.button,
+.menu-button,
+.toggle-label {
+    -fx-focus-traversable: false;
+}
+
+.split-pane-divider:focus-visible > .horizontal-grabber,
+.split-pane-divider:focus-visible > .vertical-grabber {
     -fx-border-color: -color-accent-emphasis;
     -fx-border-insets: -3px;
     -fx-border-radius: 11px;
@@ -135,13 +140,11 @@
 }
 
 .main-menu:hover .upper-line,
-.main-menu:focus-visible .upper-line,
 .main-menu:open .upper-line {
     -fx-translate-y: -2.5px;
 }
 
 .main-menu:hover .lower-line,
-.main-menu:focus-visible .lower-line,
 .main-menu:open .lower-line {
     -fx-translate-y: 2.5px;
 }

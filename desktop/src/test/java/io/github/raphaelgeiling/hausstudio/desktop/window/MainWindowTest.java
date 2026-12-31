@@ -7,13 +7,21 @@ import atlantafx.base.controls.ToggleLabel;
 import io.github.raphaelgeiling.hausstudio.desktop.control.Motion;
 import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.atomic.AtomicReference;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.TraversalDirection;
+import javafx.scene.control.Button;
+import javafx.scene.control.SplitPane;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
 
 class MainWindowTest {
@@ -46,12 +54,64 @@ class MainWindowTest {
         });
     }
 
+    @Test
+    void onlyTheDividerIsReachedWithTab() throws Exception {
+        JavaFxThread.run(() -> {
+            Parent root = showMainWindow();
+            Scene scene = root.getScene();
+
+            scene.getFocusOwner().requestFocusTraversal(TraversalDirection.NEXT);
+            assertEquals(root.lookup(".split-pane-divider"), scene.getFocusOwner());
+            scene.getFocusOwner().requestFocusTraversal(TraversalDirection.NEXT);
+            assertEquals(root.lookup(".split-pane-divider"), scene.getFocusOwner());
+        });
+    }
+
+    @Test
+    void unusedArrowKeysAreIgnored() throws Exception {
+        JavaFxThread.run(() -> {
+            Scene scene = showMainWindow().getScene();
+            List<KeyEvent> unhandled = new ArrayList<>();
+            scene.addEventHandler(KeyEvent.KEY_PRESSED, unhandled::add);
+
+            TestKeys.press(scene.getFocusOwner(), KeyCode.RIGHT);
+
+            assertEquals(List.of(), unhandled);
+        });
+    }
+
+    @Test
+    void arrowKeyWorksAgainAfterItsReleaseWasMissed() throws Exception {
+        AtomicReference<Parent> window = new AtomicReference<>();
+        JavaFxThread.run(() -> window.set(showMainWindow()));
+        Parent root = window.get();
+        Stage stage = JavaFxThread.show(root.getScene());
+
+        double[] stopped = new double[1];
+        JavaFxThread.run(() -> {
+            root.lookup(".split-pane-divider").requestFocus();
+            TestKeys.press(root.lookup(".split-pane-divider"), KeyCode.LEFT);
+            ((Button) root.lookup(".main-menu")).fire();
+            TestKeys.press(root.getScene().getFocusOwner(), KeyCode.ESCAPE);
+            stopped[0] = dividerPosition(root);
+            TestKeys.press(root.lookup(".split-pane-divider"), KeyCode.LEFT);
+        });
+        JavaFxThread.waitUntil(() -> dividerPosition(root) < stopped[0]);
+        JavaFxThread.run(stage::close);
+    }
+
+    private static double dividerPosition(Parent root) {
+        return ((SplitPane) root.lookup(".split-pane")).getDividerPositions()[0];
+    }
+
     private static Parent showMainWindow() throws IOException {
         Parent root =
                 FXMLLoader.load(
                         MainWindowTest.class.getResource("/fxml/main-window.fxml"),
                         ResourceBundle.getBundle("i18n.messages"));
-        new Scene(root, 1280, 800);
+        Scene scene = new Scene(root, 1280, 800);
+        scene.getStylesheets()
+                .add(MainWindowTest.class.getResource("/css/app.css").toExternalForm());
         root.applyCss();
         root.layout();
         return root;
