@@ -188,13 +188,14 @@
     -fx-scale-y: 1.23;
 }
 
-.drawing-area {
+.drawing-area,
+.split-pane {
     -fx-background-color: -color-bg-inset;
 }
 
 .split-pane-divider {
     -fx-background-color: -color-border-default;
-    -fx-opacity: 1;
+    -fx-cursor: default;
     -fx-padding: 0 2px;
 }
 
@@ -206,10 +207,12 @@
 }
 
 .split-pane-divider > .horizontal-grabber {
+    -fx-cursor: h-resize;
     -fx-padding: 27px 7px;
 }
 
 .split-pane-divider > .vertical-grabber {
+    -fx-cursor: v-resize;
     -fx-padding: 7px 27px;
 }
 

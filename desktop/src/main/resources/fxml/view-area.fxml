@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- View area: plan and 3D model side by side, the buttons to choose the view above them. -->
+
+<?import atlantafx.base.controls.ToggleLabel?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.control.DropDownButton?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:id="root"
+        fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.ViewArea">
+    <SplitPane fx:id="splitPane">
+        <Pane fx:id="plan" styleClass="drawing-area" />
+        <Pane fx:id="model" styleClass="drawing-area" />
+    </SplitPane>
+    <HBox styleClass="view-bar" pickOnBounds="false">
+        <SlidingSwitch fx:id="viewSwitch">
+            <segments>
+                <ToggleLabel fx:id="planOnly" text="%view.plan" />
+                <ToggleLabel fx:id="modelOnly" text="%view.model" />
+                <ToggleLabel fx:id="bothViews" text="%view.split" selected="true" />
+            </segments>
+        </SlidingSwitch>
+        <DropDownButton styleClass="equal-width" text="%view.inside" disable="true" />
+        <DropDownButton styleClass="equal-width" text="%view.section" disable="true" />
+        <DropDownButton text="%view.display" disable="true" />
+    </HBox>
+</StackPane>

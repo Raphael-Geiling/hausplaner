@@ -17,7 +17,11 @@ javafx {
 application {
     mainClass = "io.github.raphaelgeiling.hausstudio.desktop.app.Launcher"
     applicationDefaultJvmArgs =
-        listOf("--enable-native-access=javafx.graphics", "-Djavafx.enablePreview=true")
+        listOf(
+            "--enable-native-access=javafx.graphics",
+            "-Djavafx.enablePreview=true",
+            "-Dprism.vsync=false",
+        )
 }
 
 tasks.test {
