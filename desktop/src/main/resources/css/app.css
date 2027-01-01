@@ -53,6 +53,16 @@
     -fx-padding: 0 13px;
 }
 
+.menu-button:disabled {
+    -color-button-bg: -color-control-group;
+    -color-button-border: -color-border-muted;
+    -fx-opacity: 1;
+}
+
+.menu-button:disabled > .label {
+    -fx-opacity: 0.4;
+}
+
 .small-arrow {
     -fx-background-color: -color-fg-default;
     -fx-max-height: 0.33em;
