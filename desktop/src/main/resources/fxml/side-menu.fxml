@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Main menu: darkened background and the panel that slides in from the left. -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.SideMenu"
+        visible="false" onKeyPressed="#closeOnEscape">
+    <Region fx:id="shade" styleClass="shade" onMouseClicked="#close" />
+    <VBox fx:id="panel" styleClass="menu-panel" StackPane.alignment="CENTER_LEFT">
+        <HBox styleClass="menu-title">
+            <Region styleClass="logo" />
+            <Label text="%app.title" />
+        </HBox>
+
+        <Label styleClass="menu-group" text="%menu.project" />
+        <Button styleClass="flat, menu-entry" text="%action.new-house" disable="true" />
+        <Button styleClass="flat, menu-entry" text="%action.renovate" disable="true" />
+        <Button styleClass="flat, menu-entry" text="%action.sample-house" disable="true" />
+        <Button styleClass="flat, menu-entry" text="%action.open" disable="true" />
+        <Button styleClass="flat, menu-entry" text="%action.recent" disable="true" />
+        <Separator />
+        <StackPane styleClass="menu-row" disable="true">
+            <Button styleClass="flat, menu-entry" text="%action.save" />
+            <Label styleClass="shortcut" text="%key.save" />
+        </StackPane>
+        <Button styleClass="flat, menu-entry" text="%action.save-as" disable="true" />
+        <Button styleClass="flat, menu-entry" text="%action.close-project" disable="true" />
+
+        <Separator styleClass="group-line" />
+        <Label styleClass="menu-group" text="%menu.export" />
+        <StackPane styleClass="menu-row" disable="true">
+            <Button styleClass="flat, menu-entry" text="%action.print" />
+            <Label styleClass="shortcut" text="%key.print" />
+        </StackPane>
+
+        <Region VBox.vgrow="ALWAYS" />
+        <StackPane styleClass="menu-row" disable="true">
+            <Button styleClass="flat, menu-entry" text="%action.help" />
+            <Label styleClass="shortcut" text="%key.help" />
+        </StackPane>
+        <Button styleClass="flat, menu-entry" text="%action.settings" disable="true" />
+        <StackPane styleClass="menu-row">
+            <Button styleClass="flat, menu-entry" text="%action.exit" onAction="#exit" />
+            <Label styleClass="shortcut" text="%key.exit" mouseTransparent="true" />
+        </StackPane>
+    </VBox>
+</StackPane>
