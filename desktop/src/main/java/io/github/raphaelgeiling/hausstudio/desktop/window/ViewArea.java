@@ -1,7 +1,9 @@
 package io.github.raphaelgeiling.hausstudio.desktop.window;
 
+import io.github.raphaelgeiling.hausstudio.core.element.ExampleHouse;
 import io.github.raphaelgeiling.hausstudio.desktop.control.Motion;
 import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch;
+import io.github.raphaelgeiling.hausstudio.desktop.view2d.PlanView;
 import java.util.ResourceBundle;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
@@ -39,12 +41,13 @@ public final class ViewArea {
     @FXML private Toggle modelOnly;
     @FXML private Toggle bothViews;
     @FXML private SplitPane splitPane;
-    @FXML private Node plan;
+    @FXML private PlanView plan;
     @FXML private Node model;
 
     /** Connects switch, divider and keys, a click into the views or Esc ends the movement. */
     @FXML
     private void initialize() {
+        plan.show(ExampleHouse.groundFloor());
         root.sceneProperty().subscribe(this::prepareScene);
         splitPane.skinProperty().subscribe(this::prepareDivider);
         viewSwitch
