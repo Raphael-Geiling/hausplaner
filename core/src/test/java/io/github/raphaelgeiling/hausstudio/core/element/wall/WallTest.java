@@ -3,6 +3,7 @@ package io.github.raphaelgeiling.hausstudio.core.element.wall;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +20,11 @@ class WallTest {
 
         assertEquals(0.115, wall.thickness());
         assertEquals(2.5, wall.height());
+    }
+
+    @Test
+    void isAttachedToBothCorners() {
+        assertEquals(Set.of(START, END), Wall.between(START, END).cornerIds());
     }
 
     @Test
