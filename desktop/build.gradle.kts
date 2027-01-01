@@ -7,6 +7,7 @@ plugins {
 dependencies {
     implementation(project(":core"))
     implementation(libs.atlantafx)
+    testImplementation(libs.archunit)
 }
 
 javafx {
