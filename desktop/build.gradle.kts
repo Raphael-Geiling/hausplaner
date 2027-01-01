@@ -20,7 +20,6 @@ application {
     applicationDefaultJvmArgs =
         listOf(
             "--enable-native-access=javafx.graphics",
-            "-Djavafx.enablePreview=true",
             "-Dprism.vsync=false",
         )
 }

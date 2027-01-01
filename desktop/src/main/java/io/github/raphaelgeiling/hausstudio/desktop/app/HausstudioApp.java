@@ -10,9 +10,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCombination;
-import javafx.scene.layout.HeaderBar;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 
 /** Opens the main window in full screen. It is closed with the menu or Alt + F4. */
 public final class HausstudioApp extends Application {
@@ -32,8 +30,6 @@ public final class HausstudioApp extends Application {
             stage.getIcons()
                     .add(new Image(getClass().getResourceAsStream("/icons/app-" + size + ".png")));
         }
-        stage.initStyle(StageStyle.EXTENDED);
-        HeaderBar.setPrefButtonHeight(stage, 0);
         stage.setScene(scene);
         AdaptiveStyle.install(stage);
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
