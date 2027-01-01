@@ -8,12 +8,12 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /** Derives the shape of a wall from its corners and the walls next to it. */
-final class WallShape {
+public final class WallShape {
 
     private WallShape() {}
 
     /** Returns the outline in the plan. Walls that share a corner fit together without a gap. */
-    static List<Point> outline(Wall wall, Storey storey) {
+    public static List<Point> outline(Wall wall, Storey storey) {
         return Stream.of(wall.startCorner(), wall.endCorner())
                 .flatMap(cornerId -> outlineAt(cornerId, wall, storey))
                 .toList();

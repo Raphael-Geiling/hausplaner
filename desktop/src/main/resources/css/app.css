@@ -208,10 +208,16 @@
 
 .drawing-area {
     -grid-color: -color-border-subtle;
+    -wall-color: #3b3b3b;
 }
 
 .grid {
     -fx-stroke: -grid-color;
+}
+
+.walls {
+    -fx-fill: -wall-color;
+    -fx-stroke: transparent;
 }
 
 .split-pane-divider {
