@@ -6,16 +6,16 @@
 <?import io.github.raphaelgeiling.hausstudio.desktop.control.DropDownButton?>
 <?import io.github.raphaelgeiling.hausstudio.desktop.control.SlidingSwitch?>
 <?import io.github.raphaelgeiling.hausstudio.desktop.view2d.PlanView?>
+<?import io.github.raphaelgeiling.hausstudio.desktop.view3d.ModelView?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 
 <StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:id="root"
         fx:controller="io.github.raphaelgeiling.hausstudio.desktop.window.ViewArea">
     <SplitPane fx:id="splitPane">
         <PlanView fx:id="plan" styleClass="drawing-area" />
-        <Pane fx:id="model" styleClass="drawing-area" />
+        <ModelView fx:id="model" styleClass="drawing-area" />
     </SplitPane>
     <HBox styleClass="view-bar" pickOnBounds="false">
         <SlidingSwitch fx:id="viewSwitch">

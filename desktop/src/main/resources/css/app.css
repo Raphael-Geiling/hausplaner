@@ -196,8 +196,12 @@
     -fx-background-color: -color-bg-inset;
 }
 
+.drawing-area {
+    -grid-color: -color-border-subtle;
+}
+
 .grid {
-    -fx-stroke: -color-border-subtle;
+    -fx-stroke: -grid-color;
 }
 
 .split-pane-divider {

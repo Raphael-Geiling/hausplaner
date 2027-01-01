@@ -12,7 +12,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 /** Starts JavaFX once for all tests and runs their steps on its thread. */
-final class JavaFxThread {
+public final class JavaFxThread {
 
     static {
         Platform.startup(() -> Platform.setImplicitExit(false));
@@ -21,7 +21,7 @@ final class JavaFxThread {
     private JavaFxThread() {}
 
     /** Runs the step and passes its failure on to the test. */
-    static void run(Step step) throws Exception {
+    public static void run(Step step) throws Exception {
         CompletableFuture<Void> done = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
@@ -59,7 +59,7 @@ final class JavaFxThread {
         return window.get();
     }
 
-    interface Step {
+    public interface Step {
         void run() throws Exception;
     }
 }

@@ -15,6 +15,9 @@ class ArchitectureTest {
 
     private static final String DESKTOP = "io.github.raphaelgeiling.hausstudio.desktop";
     private static final String CONTROL = DESKTOP + ".control..";
+    private static final String VIEW_2D = DESKTOP + ".view2d..";
+    private static final String VIEW_3D = DESKTOP + ".view3d..";
+    private static final String WINDOW = DESKTOP + ".window..";
 
     private static final JavaClasses CLASSES =
             new ClassFileImporter()
@@ -29,6 +32,24 @@ class ArchitectureTest {
                 .should()
                 .dependOnClassesThat(
                         resideInAPackage(DESKTOP + "..").and(resideOutsideOfPackage(CONTROL)))
+                .check(CLASSES);
+    }
+
+    @Test
+    void viewsDoNotUseEachOtherOrTheWindow() {
+        noClasses()
+                .that()
+                .resideInAPackage(VIEW_2D)
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(VIEW_3D, WINDOW)
+                .check(CLASSES);
+        noClasses()
+                .that()
+                .resideInAPackage(VIEW_3D)
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage(VIEW_2D, WINDOW)
                 .check(CLASSES);
     }
 
