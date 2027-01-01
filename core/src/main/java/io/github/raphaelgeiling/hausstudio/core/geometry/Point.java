@@ -8,4 +8,8 @@ public record Point(double x, double y) {
             throw new IllegalArgumentException("Point needs finite coordinates");
         }
     }
+
+    public Point plus(Vector vector) {
+        return new Point(x + vector.x(), y + vector.y());
+    }
 }
