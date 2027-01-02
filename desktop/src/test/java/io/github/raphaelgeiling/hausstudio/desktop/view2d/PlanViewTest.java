@@ -7,8 +7,11 @@ import io.github.raphaelgeiling.hausstudio.core.element.wall.Wall;
 import io.github.raphaelgeiling.hausstudio.core.geometry.Point;
 import io.github.raphaelgeiling.hausstudio.core.model.Corner;
 import io.github.raphaelgeiling.hausstudio.core.model.Storey;
+import io.github.raphaelgeiling.hausstudio.desktop.window.JavaFxThread;
 import java.util.List;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.shape.Line;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.Path;
 import org.junit.jupiter.api.Test;
@@ -21,47 +24,88 @@ class PlanViewTest {
 
     @ParameterizedTest
     @CsvSource({"700, 1000, 50", "1400, 600, 50", "1900, 960, 80"})
-    void gridShowsSquareMetresAroundTheMiddle(double width, double height, double metre) {
-        PlanView view = new PlanView();
-        view.resize(width, height);
-        view.layout();
+    void gridShowsSquareMetresAroundTheMiddle(double width, double height, double metre)
+            throws Exception {
+        JavaFxThread.run(() -> {
+            PlanView view = new PlanView();
+            view.resize(width, height);
+            view.layout();
 
-        List<LineTo> ends = lineEnds(view.getChildrenUnmodifiable().getFirst());
-        checkLines(
-                ends.stream().filter(end -> end.getY() == height).map(LineTo::getX).toList(),
-                width,
-                metre);
-        checkLines(
-                ends.stream().filter(end -> end.getX() == width).map(LineTo::getY).toList(),
-                height,
-                metre);
+            Grid grid = (Grid) view.getChildrenUnmodifiable().getFirst();
+            List<Line> lines =
+                    grid.getChildren().stream()
+                            .filter(Node::isVisible)
+                            .map(Line.class::cast)
+                            .toList();
+            checkLines(
+                    lines.stream()
+                            .filter(line -> line.getEndY() == height)
+                            .map(Line::getEndX)
+                            .toList(),
+                    width,
+                    metre);
+            checkLines(
+                    lines.stream()
+                            .filter(line -> line.getEndX() == width)
+                            .map(Line::getEndY)
+                            .toList(),
+                    height,
+                    metre);
+        });
     }
 
     @Test
-    void wallIsDrawnInTheScaleOfTheGrid() {
-        Corner left = Corner.at(new Point(-2, 1));
-        Corner right = Corner.at(new Point(3, 1));
-        Wall wall = Wall.between(left.id(), right.id());
-        PlanView view = new PlanView();
-        view.show(Storey.empty().with(left).with(right).with(wall));
-        view.resize(1400, 600);
-        view.layout();
+    void wallIsDrawnInTheScaleOfTheGrid() throws Exception {
+        JavaFxThread.run(() -> {
+            Corner left = Corner.at(new Point(-2, 1));
+            Corner right = Corner.at(new Point(3, 1));
+            Wall wall = Wall.between(left.id(), right.id());
+            PlanView view = new PlanView();
+            view.show(Storey.empty().with(left).with(right).with(wall));
+            view.resize(1400, 600);
+            view.layout();
 
-        List<LineTo> ends = lineEnds(view.getChildrenUnmodifiable().getLast());
+            List<Point2D> ends = wallEnds(view);
 
-        assertTrue(ends.stream().anyMatch(end -> isAt(600, 352.875, end)), ends::toString);
-        assertTrue(ends.stream().anyMatch(end -> isAt(850, 347.125, end)), ends::toString);
+            assertTrue(ends.stream().anyMatch(end -> isAt(600, 352.875, end)), ends::toString);
+            assertTrue(ends.stream().anyMatch(end -> isAt(850, 347.125, end)), ends::toString);
+        });
     }
 
-    private static List<LineTo> lineEnds(Node path) {
-        return ((Path) path)
-                .getElements().stream()
-                        .filter(LineTo.class::isInstance)
-                        .map(LineTo.class::cast)
-                        .toList();
+    @Test
+    void zoomKeepsThePlaceUnderTheMouse() throws Exception {
+        JavaFxThread.run(() -> {
+            Corner left = Corner.at(new Point(-2, 1));
+            Corner right = Corner.at(new Point(3, 1));
+            PlanView view = new PlanView();
+            view.show(
+                    Storey.empty()
+                            .with(left)
+                            .with(right)
+                            .with(Wall.between(left.id(), right.id())));
+            view.resize(1400, 600);
+            view.layout();
+
+            view.zoomTo(850, 350, 1.1);
+            view.layout();
+
+            List<Point2D> ends = wallEnds(view);
+            assertTrue(ends.stream().anyMatch(end -> isAt(850, 350, end)), ends::toString);
+            assertTrue(ends.stream().noneMatch(end -> isAt(850, 347.125, end)), ends::toString);
+        });
     }
 
-    private static boolean isAt(double x, double y, LineTo end) {
+    /** Returns where the lines of the walls end in the view, in pixels. */
+    private static List<Point2D> wallEnds(PlanView view) {
+        Path walls = (Path) view.getChildrenUnmodifiable().getLast();
+        return walls.getElements().stream()
+                .filter(LineTo.class::isInstance)
+                .map(LineTo.class::cast)
+                .map(end -> walls.localToParent(end.getX(), end.getY()))
+                .toList();
+    }
+
+    private static boolean isAt(double x, double y, Point2D end) {
         return Math.hypot(end.getX() - x, end.getY() - y) < TOLERANCE;
     }
 

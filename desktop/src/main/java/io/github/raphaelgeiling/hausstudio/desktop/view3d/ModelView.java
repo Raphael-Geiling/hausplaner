@@ -2,6 +2,7 @@ package io.github.raphaelgeiling.hausstudio.desktop.view3d;
 
 import io.github.raphaelgeiling.hausstudio.core.element.Catalogue;
 import io.github.raphaelgeiling.hausstudio.core.model.Storey;
+import io.github.raphaelgeiling.hausstudio.desktop.control.WheelZoom;
 import java.util.List;
 import javafx.css.CssMetaData;
 import javafx.css.SimpleStyleableObjectProperty;
@@ -57,6 +58,7 @@ public final class ModelView extends Pane {
         connectColors();
         setOnMousePressed(event -> lastMouse = new Point2D(event.getX(), event.getY()));
         setOnMouseDragged(this::drag);
+        new WheelZoom(this, (x, y, factor) -> camera.zoom(factor));
     }
 
     public void show(Storey storey) {

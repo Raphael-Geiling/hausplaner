@@ -39,6 +39,24 @@ class OrbitCameraTest {
         });
     }
 
+    @Test
+    void zoomKeepsTheMiddleAndStopsAtBothEnds() throws Exception {
+        JavaFxThread.run(() -> {
+            OrbitCamera camera = new OrbitCamera();
+            camera.fit(1900, 1000);
+            double start = position(camera).distance(TARGET);
+
+            camera.zoom(1000);
+            Point3D middle = camera.parentToLocal(TARGET);
+            assertEquals(0, middle.getX(), 0.001);
+            assertEquals(0, middle.getY(), 0.001);
+            assertEquals(start / 3.3, middle.getZ(), 0.001);
+
+            camera.zoom(0.0001);
+            assertEquals(start / 0.625, camera.parentToLocal(TARGET).getZ(), 0.001);
+        });
+    }
+
     private static Point3D position(OrbitCamera camera) {
         return camera.localToParent(Point3D.ZERO);
     }

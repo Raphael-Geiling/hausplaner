@@ -3,78 +3,85 @@ package io.github.raphaelgeiling.hausstudio.desktop.view2d;
 import io.github.raphaelgeiling.hausstudio.core.element.Catalogue;
 import io.github.raphaelgeiling.hausstudio.core.geometry.Point;
 import io.github.raphaelgeiling.hausstudio.core.model.Storey;
+import io.github.raphaelgeiling.hausstudio.desktop.control.WheelZoom;
 import java.util.List;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.ClosePath;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.MoveTo;
 import javafx.scene.shape.Path;
+import javafx.scene.transform.Scale;
+import javafx.scene.transform.Translate;
 
 /** Plan view: shows the building from above on a grid of square metres. */
 public final class PlanView extends Pane {
 
     private static final double VISIBLE_WIDTH = 14;
     private static final double VISIBLE_HEIGHT = 12;
+    private static final double FARTHEST_ZOOM = 0.6;
+    private static final double CLOSEST_ZOOM = 5;
+    private static final double MAX_SIDEWAYS = 6;
+    private static final double MAX_UPWARDS = 4;
 
-    private final Path grid = layer("grid");
-    private final Path walls = layer("walls");
-    private Storey storey = Storey.empty();
+    private final Grid grid = new Grid();
+    private final Path walls = new Path();
+    private final Translate origin = new Translate();
+    private final Scale scale = new Scale();
+    private Point middle = new Point(0, 0);
+    private double zoom = 1;
 
     public PlanView() {
+        grid.getStyleClass().add("grid");
+        grid.setManaged(false);
+        walls.getStyleClass().add("walls");
+        walls.setManaged(false);
+        walls.getTransforms().addAll(origin, scale);
         getChildren().addAll(grid, walls);
+        new WheelZoom(this, this::zoomTo);
     }
 
-    private static Path layer(String styleClass) {
-        Path layer = new Path();
-        layer.getStyleClass().add(styleClass);
-        layer.setManaged(false);
-        return layer;
-    }
-
+    /** Draws all walls in metres as one area, so that no lines appear where they meet. */
     public void show(Storey storey) {
-        this.storey = storey;
-        requestLayout();
-    }
-
-    @Override
-    protected void layoutChildren() {
-        super.layoutChildren();
-        double metre = Math.min(getWidth() / VISIBLE_WIDTH, getHeight() / VISIBLE_HEIGHT);
-        drawGrid(metre);
-        drawWalls(metre);
-    }
-
-    /** Draws one line per metre, starting from the middle of the view. */
-    private void drawGrid(double metre) {
-        double width = getWidth();
-        double height = getHeight();
-        grid.getElements().clear();
-        for (double x = width / 2 % metre; x < width; x += metre) {
-            grid.getElements().addAll(new MoveTo(x, 0), new LineTo(x, height));
-        }
-        for (double y = height / 2 % metre; y < height; y += metre) {
-            grid.getElements().addAll(new MoveTo(0, y), new LineTo(width, y));
-        }
-    }
-
-    /** Draws all walls as one area, so that no lines appear where they meet. */
-    private void drawWalls(double metre) {
         walls.getElements().clear();
         for (List<Point> outline : Catalogue.wallOutlines(storey)) {
             Point start = outline.get(0);
-            walls.getElements().add(new MoveTo(screenX(start, metre), screenY(start, metre)));
+            walls.getElements().add(new MoveTo(start.x(), start.y()));
             for (Point point : outline.subList(1, outline.size())) {
-                walls.getElements().add(new LineTo(screenX(point, metre), screenY(point, metre)));
+                walls.getElements().add(new LineTo(point.x(), point.y()));
             }
             walls.getElements().add(new ClosePath());
         }
     }
 
-    private double screenX(Point point, double metre) {
-        return getWidth() / 2 + point.x() * metre;
+    /** Zooms around a place in the view, which stays where it is. */
+    void zoomTo(double x, double y, double factor) {
+        double before = metre();
+        zoom = Math.clamp(zoom * factor, FARTHEST_ZOOM, CLOSEST_ZOOM);
+        double change = 1 / before - 1 / metre();
+        double middleX = middle.x() + (x - getWidth() / 2) * change;
+        double middleY = middle.y() + (y - getHeight() / 2) * change;
+        middle =
+                new Point(
+                        Math.clamp(middleX, -MAX_SIDEWAYS, MAX_SIDEWAYS),
+                        Math.clamp(middleY, -MAX_UPWARDS, MAX_UPWARDS));
+        requestLayout();
     }
 
-    private double screenY(Point point, double metre) {
-        return getHeight() / 2 + point.y() * metre;
+    /** Moves the origin of the plan and the length of a metre to fit the visible part. */
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        double metre = metre();
+        origin.setX(getWidth() / 2 - middle.x() * metre);
+        origin.setY(getHeight() / 2 - middle.y() * metre);
+        scale.setX(metre);
+        scale.setY(metre);
+        grid.resize(getWidth(), getHeight());
+        grid.show(origin.getX(), origin.getY(), metre);
+    }
+
+    /** Returns the length of one metre in pixels. */
+    private double metre() {
+        return zoom * Math.min(getWidth() / VISIBLE_WIDTH, getHeight() / VISIBLE_HEIGHT);
     }
 }
