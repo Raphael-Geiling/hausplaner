@@ -2,7 +2,6 @@ package io.github.raphaelgeiling.hausstudio.desktop.control;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import io.github.raphaelgeiling.hausstudio.desktop.window.JavaFxThread;
 import java.util.ArrayList;
@@ -26,12 +25,12 @@ class WheelZoomTest {
     }
 
     @Test
-    void firstFrameIsOnlyASmallPart() throws Exception {
+    void firstFrameIsOnlyASmallPartUnlessMotionIsReduced() throws Exception {
         JavaFxThread.run(() -> {
-            assumeFalse(Motion.isReduced());
-
             double first = factorsOfOneStep().getFirst();
-            assertTrue(first > 1 && first < Math.sqrt(WHOLE_STEP), () -> "" + first);
+
+            assertTrue(first > 1, () -> "" + first);
+            assertTrue(Motion.isReduced() || first < Math.sqrt(WHOLE_STEP), () -> "" + first);
         });
     }
 
