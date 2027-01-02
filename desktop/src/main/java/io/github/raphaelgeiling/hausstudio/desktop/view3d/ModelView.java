@@ -1,5 +1,7 @@
 package io.github.raphaelgeiling.hausstudio.desktop.view3d;
 
+import io.github.raphaelgeiling.hausstudio.core.element.Catalogue;
+import io.github.raphaelgeiling.hausstudio.core.model.Storey;
 import java.util.List;
 import javafx.css.CssMetaData;
 import javafx.css.SimpleStyleableObjectProperty;
@@ -30,15 +32,28 @@ public final class ModelView extends Pane {
             new StyleablePropertyFactory<>(Pane.getClassCssMetaData());
     private static final CssMetaData<ModelView, Color> GRID_COLOR =
             STYLES.createColorCssMetaData("-grid-color", view -> view.gridColor);
+    private static final CssMetaData<ModelView, Color> WALL_TOP_COLOR =
+            STYLES.createColorCssMetaData("-wall-top-color", view -> view.wallTopColor);
+    private static final CssMetaData<ModelView, Color> WALL_FRONT_COLOR =
+            STYLES.createColorCssMetaData("-wall-front-color", view -> view.wallFrontColor);
+    private static final CssMetaData<ModelView, Color> WALL_SIDE_COLOR =
+            STYLES.createColorCssMetaData("-wall-side-color", view -> view.wallSideColor);
 
     private final SimpleStyleableObjectProperty<Color> gridColor =
             new SimpleStyleableObjectProperty<>(GRID_COLOR, this, "gridColor");
+    private final SimpleStyleableObjectProperty<Color> wallTopColor =
+            new SimpleStyleableObjectProperty<>(WALL_TOP_COLOR, this, "wallTopColor");
+    private final SimpleStyleableObjectProperty<Color> wallFrontColor =
+            new SimpleStyleableObjectProperty<>(WALL_FRONT_COLOR, this, "wallFrontColor");
+    private final SimpleStyleableObjectProperty<Color> wallSideColor =
+            new SimpleStyleableObjectProperty<>(WALL_SIDE_COLOR, this, "wallSideColor");
     private final Ground ground = new Ground();
+    private final SolidView walls = new SolidView();
     private final PerspectiveCamera camera = new PerspectiveCamera(true);
     private final Translate distance = new Translate();
     private final SubScene space =
             new SubScene(
-                    new Group(ground, new AmbientLight(Color.WHITE)),
+                    new Group(ground, walls, new AmbientLight(Color.WHITE)),
                     0,
                     0,
                     true,
@@ -58,17 +73,32 @@ public final class ModelView extends Pane {
         connectColors();
     }
 
+    public void show(Storey storey) {
+        walls.show(Catalogue.wallSolids(storey));
+    }
+
     /** Takes the colors from the style sheet, so both views always look the same. */
     private void connectColors() {
         space.fillProperty()
                 .bind(backgroundProperty().map(area -> area.getFills().getFirst().getFill()));
         space.fillProperty().subscribe(this::paintGround);
         gridColor.subscribe(this::paintGround);
+        wallTopColor.subscribe(this::paintWalls);
+        wallFrontColor.subscribe(this::paintWalls);
+        wallSideColor.subscribe(this::paintWalls);
     }
 
     private void paintGround() {
         if (gridColor.get() instanceof Color line && space.getFill() instanceof Color area) {
             ground.paint(line, area);
+        }
+    }
+
+    private void paintWalls() {
+        if (wallTopColor.get() instanceof Color top
+                && wallFrontColor.get() instanceof Color front
+                && wallSideColor.get() instanceof Color side) {
+            walls.paint(top, front, side);
         }
     }
 

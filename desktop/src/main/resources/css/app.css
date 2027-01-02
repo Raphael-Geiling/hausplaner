@@ -209,6 +209,9 @@
 .drawing-area {
     -grid-color: -color-border-subtle;
     -wall-color: #3b3b3b;
+    -wall-top-color: #4a4a4a;
+    -wall-front-color: #e3e3e3;
+    -wall-side-color: #cccccc;
 }
 
 .grid {
