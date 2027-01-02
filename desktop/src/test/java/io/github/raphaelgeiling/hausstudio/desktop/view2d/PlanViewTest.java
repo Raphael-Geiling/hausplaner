@@ -11,6 +11,7 @@ import io.github.raphaelgeiling.hausstudio.desktop.window.JavaFxThread;
 import java.util.List;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.input.MouseButton;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.Path;
@@ -92,6 +93,28 @@ class PlanViewTest {
             List<Point2D> ends = wallEnds(view);
             assertTrue(ends.stream().anyMatch(end -> isAt(850, 350, end)), ends::toString);
             assertTrue(ends.stream().noneMatch(end -> isAt(850, 347.125, end)), ends::toString);
+        });
+    }
+
+    @Test
+    void planFollowsTheDraggedMouse() throws Exception {
+        JavaFxThread.run(() -> {
+            Corner left = Corner.at(new Point(-2, 1));
+            Corner right = Corner.at(new Point(3, 1));
+            PlanView view = new PlanView();
+            view.show(
+                    Storey.empty()
+                            .with(left)
+                            .with(right)
+                            .with(Wall.between(left.id(), right.id())));
+            view.resize(1400, 600);
+
+            view.drag(MouseButton.PRIMARY, 30, 20);
+            view.drag(MouseButton.SECONDARY, 500, 500);
+            view.layout();
+
+            List<Point2D> ends = wallEnds(view);
+            assertTrue(ends.stream().anyMatch(end -> isAt(880, 370, end)), ends::toString);
         });
     }
 

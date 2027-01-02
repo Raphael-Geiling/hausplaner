@@ -57,6 +57,35 @@ class OrbitCameraTest {
         });
     }
 
+    @Test
+    void houseFollowsTheDraggedMouse() throws Exception {
+        JavaFxThread.run(() -> {
+            OrbitCamera camera = new OrbitCamera();
+            camera.fit(1900, 1000);
+            camera.orbit(0, 10_000);
+
+            camera.pan(200, 100);
+
+            double pixelsPerSlope = 500 / Math.tan(Math.toRadians(13));
+            Point3D seen = camera.parentToLocal(TARGET);
+            assertEquals(200, seen.getX() / seen.getZ() * pixelsPerSlope, 0.001);
+            assertEquals(100, seen.getY() / seen.getZ() * pixelsPerSlope, 0.001);
+        });
+    }
+
+    @Test
+    void cameraNeverMovesBelowTheGround() throws Exception {
+        JavaFxThread.run(() -> {
+            OrbitCamera camera = new OrbitCamera();
+            camera.fit(1900, 1000);
+            camera.orbit(0, -10_000);
+
+            camera.pan(0, -10_000);
+
+            assertTrue(position(camera).getY() < 0);
+        });
+    }
+
     private static Point3D position(OrbitCamera camera) {
         return camera.localToParent(Point3D.ZERO);
     }

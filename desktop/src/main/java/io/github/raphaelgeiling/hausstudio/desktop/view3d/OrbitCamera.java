@@ -21,22 +21,27 @@ final class OrbitCamera extends PerspectiveCamera {
 
     private static final double FARTHEST_ZOOM = 0.625;
     private static final double CLOSEST_ZOOM = 3.3;
+    private static final double MAX_SIDEWAYS = 6;
+    private static final double MAX_UPWARDS = 4;
+    private static final double MAX_DOWNWARDS = 2.5;
 
     private final Rotate turn = new Rotate(START_TURN, Rotate.Y_AXIS);
     private final Rotate tilt = new Rotate(START_TILT, Rotate.X_AXIS);
-    private final Translate distance = new Translate();
+    private final Translate position = new Translate();
     private double visibleHeight = VISIBLE_HEIGHT;
+    private double viewHeight = 1;
     private double zoom = 1;
 
     OrbitCamera() {
         super(true);
         setFieldOfView(FIELD_OF_VIEW);
-        getTransforms().addAll(new Translate(0, -TARGET_HEIGHT, 0), turn, tilt, distance);
+        getTransforms().addAll(new Translate(0, -TARGET_HEIGHT, 0), turn, tilt, position);
     }
 
     /** Shows the whole visible area in a view of this size, unless the user has zoomed. */
     void fit(double width, double height) {
         visibleHeight = Math.max(VISIBLE_HEIGHT, VISIBLE_WIDTH * height / width);
+        viewHeight = height;
         updateDistance();
     }
 
@@ -52,9 +57,16 @@ final class OrbitCamera extends PerspectiveCamera {
         updateDistance();
     }
 
+    /** Moves the camera so that the house follows a drag, but never below the ground. */
+    void pan(double right, double down) {
+        double metre = visibleHeight / zoom / viewHeight;
+        position.setX(Math.clamp(position.getX() - right * metre, -MAX_SIDEWAYS, MAX_SIDEWAYS));
+        position.setY(Math.clamp(position.getY() - down * metre, -MAX_UPWARDS, MAX_DOWNWARDS));
+    }
+
     private void updateDistance() {
         double metres = visibleHeight / zoom / 2 / Math.tan(Math.toRadians(FIELD_OF_VIEW / 2));
-        distance.setZ(-metres);
+        position.setZ(-metres);
         setFarClip(metres + VISIBLE_DEPTH);
     }
 }

@@ -2,18 +2,18 @@ package io.github.raphaelgeiling.hausstudio.desktop.view3d;
 
 import io.github.raphaelgeiling.hausstudio.core.element.Catalogue;
 import io.github.raphaelgeiling.hausstudio.core.model.Storey;
+import io.github.raphaelgeiling.hausstudio.desktop.control.MouseDrag;
 import io.github.raphaelgeiling.hausstudio.desktop.control.WheelZoom;
 import java.util.List;
 import javafx.css.CssMetaData;
 import javafx.css.SimpleStyleableObjectProperty;
 import javafx.css.Styleable;
 import javafx.css.StyleablePropertyFactory;
-import javafx.geometry.Point2D;
 import javafx.scene.AmbientLight;
 import javafx.scene.Group;
 import javafx.scene.SceneAntialiasing;
 import javafx.scene.SubScene;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 
@@ -49,15 +49,13 @@ public final class ModelView extends Pane {
                     0,
                     true,
                     SceneAntialiasing.BALANCED);
-    private Point2D lastMouse = Point2D.ZERO;
 
     public ModelView() {
         space.setCamera(camera);
         space.setManaged(false);
         getChildren().add(space);
         connectColors();
-        setOnMousePressed(event -> lastMouse = new Point2D(event.getX(), event.getY()));
-        setOnMouseDragged(this::drag);
+        new MouseDrag(this, this::drag);
         new WheelZoom(this, (x, y, factor) -> camera.zoom(factor));
     }
 
@@ -95,12 +93,11 @@ public final class ModelView extends Pane {
         return STYLES.getCssMetaData();
     }
 
-    private void drag(MouseEvent event) {
-        Point2D mouse = new Point2D(event.getX(), event.getY());
-        Point2D way = mouse.subtract(lastMouse);
-        lastMouse = mouse;
-        if (event.isPrimaryButtonDown()) {
-            camera.orbit(way.getX(), way.getY());
+    private void drag(MouseButton button, double right, double down) {
+        if (button == MouseButton.PRIMARY) {
+            camera.orbit(right, down);
+        } else if (button == MouseButton.MIDDLE) {
+            camera.pan(right, down);
         }
     }
 

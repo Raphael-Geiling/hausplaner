@@ -3,8 +3,10 @@ package io.github.raphaelgeiling.hausstudio.desktop.view2d;
 import io.github.raphaelgeiling.hausstudio.core.element.Catalogue;
 import io.github.raphaelgeiling.hausstudio.core.geometry.Point;
 import io.github.raphaelgeiling.hausstudio.core.model.Storey;
+import io.github.raphaelgeiling.hausstudio.desktop.control.MouseDrag;
 import io.github.raphaelgeiling.hausstudio.desktop.control.WheelZoom;
 import java.util.List;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.ClosePath;
 import javafx.scene.shape.LineTo;
@@ -38,6 +40,7 @@ public final class PlanView extends Pane {
         walls.getTransforms().addAll(origin, scale);
         getChildren().addAll(grid, walls);
         new WheelZoom(this, this::zoomTo);
+        new MouseDrag(this, this::drag);
     }
 
     /** Draws all walls in metres as one area, so that no lines appear where they meet. */
@@ -58,12 +61,22 @@ public final class PlanView extends Pane {
         double before = metre();
         zoom = Math.clamp(zoom * factor, FARTHEST_ZOOM, CLOSEST_ZOOM);
         double change = 1 / before - 1 / metre();
-        double middleX = middle.x() + (x - getWidth() / 2) * change;
-        double middleY = middle.y() + (y - getHeight() / 2) * change;
+        moveMiddle((x - getWidth() / 2) * change, (y - getHeight() / 2) * change);
+    }
+
+    /** Moves the plan along with the mouse. */
+    void drag(MouseButton button, double right, double down) {
+        if (button == MouseButton.PRIMARY || button == MouseButton.MIDDLE) {
+            moveMiddle(-right / metre(), -down / metre());
+        }
+    }
+
+    /** Shows another part of the plan, but never loses the house. */
+    private void moveMiddle(double right, double down) {
         middle =
                 new Point(
-                        Math.clamp(middleX, -MAX_SIDEWAYS, MAX_SIDEWAYS),
-                        Math.clamp(middleY, -MAX_UPWARDS, MAX_UPWARDS));
+                        Math.clamp(middle.x() + right, -MAX_SIDEWAYS, MAX_SIDEWAYS),
+                        Math.clamp(middle.y() + down, -MAX_UPWARDS, MAX_UPWARDS));
         requestLayout();
     }
 
