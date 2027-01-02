@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.raphaelgeiling.hausstudio.core.geometry.Point;
+import io.github.raphaelgeiling.hausstudio.core.geometry.SpacePoint;
 import io.github.raphaelgeiling.hausstudio.core.geometry.Vector;
 import io.github.raphaelgeiling.hausstudio.core.model.Corner;
 import io.github.raphaelgeiling.hausstudio.core.model.Storey;
+import io.github.raphaelgeiling.hausstudio.core.shape.Solid;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -34,12 +36,12 @@ class WallShapeTest {
 
         assertEquals(
                 List.of(
-                        new Point(0, -HALF),
                         new Point(0, 0),
                         new Point(0, HALF),
                         new Point(4, HALF),
                         new Point(4, 0),
-                        new Point(4, -HALF)),
+                        new Point(4, -HALF),
+                        new Point(0, -HALF)),
                 outline);
     }
 
@@ -96,6 +98,27 @@ class WallShapeTest {
         assertHasPoint(HALF, HALF_THICK, outline);
     }
 
+    @Test
+    void solidsAreTheTwoHalvesInWallHeight() {
+        List<Solid> solids = WallShape.solids(toRight, corners.with(toRight));
+
+        List<Point> lowerHalf =
+                List.of(new Point(0, 0), new Point(0, HALF), new Point(4, HALF), new Point(4, 0));
+        List<Point> upperHalf =
+                List.of(new Point(4, 0), new Point(4, -HALF), new Point(0, -HALF), new Point(0, 0));
+        assertEquals(List.of(Solid.upright(lowerHalf, 2.5), Solid.upright(upperHalf, 2.5)), solids);
+    }
+
+    @Test
+    void solidsAreConvexAtASharpCornerWithAThickWall() {
+        Storey storey = corners.with(toRight).with(thickWall(middle, nearRight));
+
+        List<Solid> solids = WallShape.solids(toRight, storey);
+
+        assertEquals(3, solids.size());
+        solids.forEach(solid -> assertConvex(solid.faces().get(0)));
+    }
+
     private static Wall thickWall(Corner start, Corner end) {
         return new Wall(UUID.randomUUID(), start.id(), end.id(), THICK, 2.5);
     }
@@ -109,5 +132,16 @@ class WallShapeTest {
         assertTrue(
                 outline.stream().anyMatch(p -> Vector.between(p, expected).length() < 1e-9),
                 () -> expected + " is missing in " + outline);
+    }
+
+    private static void assertConvex(List<SpacePoint> top) {
+        List<Point> area = top.stream().map(p -> new Point(p.x(), p.y())).toList();
+        int size = area.size();
+        for (int i = 0; i < size; i++) {
+            Point next = area.get((i + 1) % size);
+            Vector side = Vector.between(area.get(i), next);
+            Vector nextSide = Vector.between(next, area.get((i + 2) % size));
+            assertTrue(side.cross(nextSide) < 0, area::toString);
+        }
     }
 }
