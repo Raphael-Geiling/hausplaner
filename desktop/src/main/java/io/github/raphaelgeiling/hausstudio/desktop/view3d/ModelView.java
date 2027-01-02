@@ -7,26 +7,17 @@ import javafx.css.CssMetaData;
 import javafx.css.SimpleStyleableObjectProperty;
 import javafx.css.Styleable;
 import javafx.css.StyleablePropertyFactory;
+import javafx.geometry.Point2D;
 import javafx.scene.AmbientLight;
 import javafx.scene.Group;
-import javafx.scene.PerspectiveCamera;
 import javafx.scene.SceneAntialiasing;
 import javafx.scene.SubScene;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.scene.transform.Rotate;
-import javafx.scene.transform.Translate;
 
 /** Model view: shows the building in 3D on a ground of square metres. */
 public final class ModelView extends Pane {
-
-    private static final double VISIBLE_WIDTH = 19;
-    private static final double VISIBLE_HEIGHT = 15;
-    private static final double VISIBLE_DEPTH = 45;
-    private static final double TARGET_HEIGHT = 3;
-    private static final double FIELD_OF_VIEW = 26;
-    private static final double TURN = -38;
-    private static final double TILT = -28;
 
     private static final StyleablePropertyFactory<ModelView> STYLES =
             new StyleablePropertyFactory<>(Pane.getClassCssMetaData());
@@ -49,8 +40,7 @@ public final class ModelView extends Pane {
             new SimpleStyleableObjectProperty<>(WALL_SIDE_COLOR, this, "wallSideColor");
     private final Ground ground = new Ground();
     private final SolidView walls = new SolidView();
-    private final PerspectiveCamera camera = new PerspectiveCamera(true);
-    private final Translate distance = new Translate();
+    private final OrbitCamera camera = new OrbitCamera();
     private final SubScene space =
             new SubScene(
                     new Group(ground, walls, new AmbientLight(Color.WHITE)),
@@ -58,19 +48,15 @@ public final class ModelView extends Pane {
                     0,
                     true,
                     SceneAntialiasing.BALANCED);
+    private Point2D lastMouse = Point2D.ZERO;
 
     public ModelView() {
-        camera.setFieldOfView(FIELD_OF_VIEW);
-        camera.getTransforms()
-                .addAll(
-                        new Translate(0, -TARGET_HEIGHT, 0),
-                        new Rotate(TURN, Rotate.Y_AXIS),
-                        new Rotate(TILT, Rotate.X_AXIS),
-                        distance);
         space.setCamera(camera);
         space.setManaged(false);
         getChildren().add(space);
         connectColors();
+        setOnMousePressed(event -> lastMouse = new Point2D(event.getX(), event.getY()));
+        setOnMouseDragged(this::drag);
     }
 
     public void show(Storey storey) {
@@ -107,15 +93,20 @@ public final class ModelView extends Pane {
         return STYLES.getCssMetaData();
     }
 
-    /** Moves the camera back until the visible area fits into the view. */
+    private void drag(MouseEvent event) {
+        Point2D mouse = new Point2D(event.getX(), event.getY());
+        Point2D way = mouse.subtract(lastMouse);
+        lastMouse = mouse;
+        if (event.isPrimaryButtonDown()) {
+            camera.orbit(way.getX(), way.getY());
+        }
+    }
+
     @Override
     protected void layoutChildren() {
         super.layoutChildren();
         space.setWidth(getWidth());
         space.setHeight(getHeight());
-        double visible = Math.max(VISIBLE_HEIGHT, VISIBLE_WIDTH * getHeight() / getWidth());
-        double metres = visible / 2 / Math.tan(Math.toRadians(FIELD_OF_VIEW / 2));
-        distance.setZ(-metres);
-        camera.setFarClip(metres + VISIBLE_DEPTH);
+        camera.fit(getWidth(), getHeight());
     }
 }
